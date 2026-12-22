@@ -1,8 +1,6 @@
 *.log
 *.log.old
-*.pid
 Thumbs.db
-Apple Music Watchdog.lnk
 bin/
 obj/
 artifacts/

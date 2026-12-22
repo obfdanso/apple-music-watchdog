@@ -429,7 +429,7 @@ public static class AppAudio {
     const uint EsSystemRequired = 0x00000001u;
 
     // While on, Windows won't go to sleep from idle (the screen can still turn off).
-    // Must be called from the same thread each time; PowerShell's main loop is.
+    // Must be called from the same thread each time; the watchdog's main loop is.
     public static void SetKeepAwake(bool on) {
         SetThreadExecutionState(on ? EsContinuous | EsSystemRequired : EsContinuous);
     }
