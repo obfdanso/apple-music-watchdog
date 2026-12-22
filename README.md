@@ -1,6 +1,6 @@
 # Apple Music Watchdog
 
-[![Lint](https://github.com/obfdanso/apple-music-watchdog/actions/workflows/lint.yml/badge.svg)](https://github.com/obfdanso/apple-music-watchdog/actions/workflows/lint.yml) [![Tests](https://github.com/obfdanso/apple-music-watchdog/actions/workflows/tests.yml/badge.svg)](https://github.com/obfdanso/apple-music-watchdog/actions/workflows/tests.yml)
+[![Tests](https://github.com/obfdanso/apple-music-watchdog/actions/workflows/tests.yml/badge.svg)](https://github.com/obfdanso/apple-music-watchdog/actions/workflows/tests.yml)
 
 Keeps Apple Music for Windows playing when it goes quiet on a shaky internet connection.
 
@@ -14,7 +14,7 @@ When your connection drops for a moment, the Apple Music app on Windows can get 
 
 ## What this does
 
-A small script keeps an eye on Apple Music, either in a window or quietly in the background. If the app says it's playing but no sound has come out of it for 4 seconds in a row, the script pauses and resumes playback for you, the same fix you'd do by hand.
+A small app keeps an eye on Apple Music, either in a window or quietly in the background. If the app says it's playing but no sound has come out of it for 4 seconds in a row, the watchdog pauses and resumes playback for you, the same fix you'd do by hand.
 
 - It only touches Apple Music. Other apps playing or paused in the background are left alone.
 - The gap between songs is shorter than 4 seconds, so it doesn't set it off. A song that starts with a few seconds of silence might, which does no harm: the music just pauses and plays.
@@ -29,21 +29,22 @@ It works with any speakers or headphones (Bluetooth, USB or built-in), because i
 
 - Windows 10 or 11
 - The [Apple Music app](https://apps.microsoft.com/detail/9pfhdd62mxs1) from the Microsoft Store
-- Windows PowerShell 5.1, which comes with Windows. Nothing to install. If you use PowerShell 7, that works too: the scripts hand themselves over to 5.1, because PowerShell 7 can't load the Windows media controls they need.
+- .NET Framework 4.8, which comes with Windows 11 and up-to-date Windows 10. Nothing to install.
 
 ## Quick start
 
-1. Download this project: [download the latest version](https://github.com/obfdanso/apple-music-watchdog/releases/latest/download/apple-music-watchdog.zip) and extract it, or run
-   `git clone https://github.com/obfdanso/apple-music-watchdog.git`
+1. [Download the latest version](https://github.com/obfdanso/apple-music-watchdog/releases/latest/download/apple-music-watchdog.zip) and extract it to a folder where it can stay.
 2. Start playing something in Apple Music.
-3. Double-click **`watchdog.cmd`**. The watchdog window opens.
+3. Double-click **`AppleMusicWatchdog.exe`**. The watchdog window opens.
 4. Press **Start Watching**.
 
 That's it. It watches Apple Music until you press **Stop Watching** or close the window.
 
-The first time the window opens, it adds an **Apple Music Watchdog** shortcut to the project folder and to your Start menu. Use that from then on. It opens the window straight away, without the console window that briefly appears when you double-click `watchdog.cmd`.
+The app isn't signed, so Windows may say it "protected your PC" the first time. Choose **More info**, then **Run anyway**.
 
-If you'd rather not have a window, run `watchdog start` instead and it runs in the background until you stop it or restart your PC. To have it start in the background every time you sign in to Windows, turn on **Start when I sign in** in the window's Settings, or open a terminal in the project folder and run:
+The first time the window opens, it adds an **Apple Music Watchdog** shortcut to your Start menu. If you move the folder, open the app once from its new place, so the shortcut and starting at sign-in follow it.
+
+If you'd rather not have a window, run `watchdog start` instead and it runs in the background until you stop it or restart your PC. To have it start in the background every time you sign in to Windows, turn on **Start when I sign in** in the window's Settings, or open a terminal in the folder and run:
 
 ```
 watchdog install
@@ -87,7 +88,7 @@ If the watchdog was already running in the background, opening the window takes 
 
 ## Commands
 
-Run these from a terminal (Command Prompt or PowerShell) in the project folder. Double-clicking `watchdog.cmd` is the same as `watchdog ui`.
+Run these from a terminal (Command Prompt or PowerShell) in the folder you extracted. `watchdog` on its own is the same as `watchdog ui`.
 
 | Command              | What it does                                             |
 | -------------------- | -------------------------------------------------------- |
@@ -98,7 +99,7 @@ Run these from a terminal (Command Prompt or PowerShell) in the project folder. 
 | `watchdog status`    | Show whether it's running and the latest log entries     |
 | `watchdog check`     | Show Apple Music's status and sound level for 5 seconds  |
 | `watchdog install`   | Start it automatically when you sign in to Windows       |
-| `watchdog uninstall` | Stop starting it at sign-in, and remove its shortcuts    |
+| `watchdog uninstall` | Stop starting it at sign-in, and remove its shortcut     |
 | `watchdog log`       | Open the log file                                        |
 
 In PowerShell, type `.\watchdog` instead of `watchdog`.
@@ -132,11 +133,13 @@ A level above zero after the resume means the sound came back. A zero usually me
 
 The defaults suit most people. The easiest way to change them is in the window. They're saved to `%LOCALAPPDATA%\AppleMusicWatchdog\settings.json` and used in the background too (restart it with `watchdog restart` to pick up changes).
 
-You can also give them when running the script directly. These win over the saved settings:
+You can also give them on the command line. These win over the saved settings, for that run only:
 
-```powershell
-powershell.exe -ExecutionPolicy Bypass -File .\src\AppleMusicWatchdog.ps1 -SilentSeconds 20 -CooldownSeconds 30
 ```
+watchdog ui -SilentSeconds 20 -CooldownSeconds 30
+```
+
+Use `watchdog run` instead of `watchdog ui` for the same without a window.
 
 | Setting            | Default | Meaning                                                           |
 | ------------------ | ------- | ----------------------------------------------------------------- |
@@ -152,16 +155,25 @@ powershell.exe -ExecutionPolicy Bypass -File .\src\AppleMusicWatchdog.ps1 -Silen
 - **Laptop lid:** keeping the PC awake doesn't stop it sleeping when you close the lid. If you want music with the lid shut, set "When I close the lid" to "Do nothing" in Windows power settings.
 - **Restarts:** after a restart it only comes back on its own if you turned on **Start when I sign in** (or ran `watchdog install`).
 - **Restarting Apple Music:** when the watchdog restarts Apple Music as a last resort, Apple Music may not pick up exactly where it left off and can start a different song.
-- **Console window:** Windows always opens a console window for a moment when you double-click a `.cmd` file. The **Apple Music Watchdog** shortcut doesn't, and neither does the watchdog when it starts in the background or at sign-in.
 - **Taskbar:** the window shows up on the taskbar with its own icon: a white tile with a black pulse, or black with a white pulse when the taskbar is dark. If you pin it, the pin opens the window the same way the shortcut does.
 
 ## How it works
 
-- **Is Apple Music playing?** Windows exposes each media app's playback state through its media controls (the same ones behind your keyboard's play/pause key). The script reads Apple Music's state there and uses the same controls to pause and play.
-- **Is any sound coming out?** The Windows Core Audio API reports a live level meter for each app's audio stream. Apple Music sends its sound through a helper process called `AMPLibraryAgent.exe`, so that's the stream the script measures. The same API sets Apple Music's volume in the Windows volume mixer for the timer's fade-out.
+- **Is Apple Music playing?** Windows exposes each media app's playback state through its media controls (the same ones behind your keyboard's play/pause key). The watchdog reads Apple Music's state there and uses the same controls to pause and play.
+- **Is any sound coming out?** The Windows Core Audio API reports a live level meter for each app's audio stream. Apple Music sends its sound through a helper process called `AMPLibraryAgent.exe`, so that's the stream the watchdog measures. The same API sets Apple Music's volume in the Windows volume mixer for the timer's fade-out.
 - **Is the internet working?** Before a fix, it tries to connect to one of Apple Music's servers. If that fails, pausing and playing can't help, so it waits and tries again every 5 seconds.
 
-The code is in [`src/AppleMusicWatchdog.ps1`](src/AppleMusicWatchdog.ps1) (main loop), [`src/WatchdogWindow.ps1`](src/WatchdogWindow.ps1) (the window, with its layout in [`src/Window.xaml`](src/Window.xaml) and [`src/MiniPlayer.xaml`](src/MiniPlayer.xaml), and its timer, fix history, mini player and tray icon in `src/Window*.ps1`), [`src/Artwork.ps1`](src/Artwork.ps1) (the song's artwork and colours), [`src/AppIcon.ps1`](src/AppIcon.ps1) (the icon and shortcuts), [`src/AppAudio.cs`](src/AppAudio.cs) (audio meter, volume and output device), [`src/WindowsShell.cs`](src/WindowsShell.cs) (taskbar icon and shortcuts), [`src/Waveform.cs`](src/Waveform.cs) (the waveform), [`src/SmoothScroll.cs`](src/SmoothScroll.cs) (smooth scrolling) and [`src/Autostart.ps1`](src/Autostart.ps1) (starting at sign-in), with [`src/Manage.ps1`](src/Manage.ps1) behind the `watchdog` commands.
+The code is C# and WPF, in [`src/AppleMusicWatchdog`](src/AppleMusicWatchdog):
+
+| File | What's in it |
+| --- | --- |
+| `Watchdog.cs` | Noticing the silence and fixing it |
+| `WatchSession.cs` | Starting and stopping watching, and the timer |
+| `MusicApp.cs` | Talking to Apple Music, and checking the internet |
+| `AppAudio.cs` | The audio meter, volume and output device |
+| `Settings.cs`, `FixHistory.cs`, `Log.cs` | What's saved |
+| `MainWindow.xaml`, `MiniPlayer.xaml`, `TrayIcon.cs` | The window, the mini player and the tray icon |
+| `Program.cs` | Starting up, and the `watchdog` commands |
 
 ## Uninstalling
 
@@ -176,7 +188,14 @@ watchdog stop
 
 Bug reports and pull requests are welcome. If detection doesn't work for you, the output of `watchdog check` and your Windows and Apple Music versions help a lot.
 
-The tests in [`tests`](tests) run the watchdog against a pretend Apple Music, so they don't touch your music. They need [Pester 5](https://pester.dev). Run them in Windows PowerShell with `Invoke-Pester tests`.
+To build it you need the [.NET SDK](https://dotnet.microsoft.com/download) (version 8 or newer). The app ends up in `src\AppleMusicWatchdog\bin\Release\net48`:
+
+```
+dotnet build src/AppleMusicWatchdog -c Release
+dotnet test tests/AppleMusicWatchdog.Tests
+```
+
+The tests run the watchdog against a pretend Apple Music, so they don't touch your music.
 
 ## License
 
