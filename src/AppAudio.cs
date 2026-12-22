@@ -7,6 +7,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
+using System.Text.RegularExpressions;
 
 public static class AppAudio {
     [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumeratorCo {}
@@ -344,6 +345,8 @@ public static class AppAudio {
             // "oraimo Rover", falling back to the endpoint's full name, "Headphones (oraimo Rover)".
             string name = ReadText(store, DeviceInterfaceProperties, 2);
             if (string.IsNullOrEmpty(name)) name = ReadText(store, DeviceProperties, 14) ?? "Unknown device";
+            // Windows numbers a device it has set up before: "2- Realtek Audio".
+            name = Regex.Replace(name, @"^\d+- ", "");
             uint formFactor = ReadNumber(store, EndpointProperties, 0, 10);
             string bus = (ReadText(store, DeviceProperties, 24) ?? "").ToUpperInvariant();
 
