@@ -51,6 +51,11 @@
 - The output device no longer shows the number Windows puts in front of its name ("2- Realtek Audio").
 - The title in the top bar is centred when there's no artist to show.
 - Screen readers now say what each switch and button in Settings is for.
+- The watchdog no longer stops when another program has the log open.
+- Song names in other alphabets are readable in the log.
+- `-LogPath` works with only a file name.
+- A song that's still loading after a fix is no longer noted as paused.
+- The watchdog no longer freezes when Apple Music doesn't respond.
 
 ## 0.1.0 - 2026-11-04
 
