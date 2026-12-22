@@ -33,18 +33,20 @@ It works with any speakers or headphones (Bluetooth, USB or built-in), because i
 
 ## Quick start
 
-1. [Download the latest version](https://github.com/obfdanso/apple-music-watchdog/releases/latest/download/apple-music-watchdog.zip) and extract it to a folder where it can stay.
+1. [Download the installer](https://github.com/obfdanso/apple-music-watchdog/releases/latest/download/AppleMusicWatchdogSetup.exe) and run it. It installs just for you, so it doesn't ask for an administrator.
 2. Start playing something in Apple Music.
-3. Double-click **`AppleMusicWatchdog.exe`**. The watchdog window opens.
+3. Open **Apple Music Watchdog** from the Start menu.
 4. Press **Start Watching**.
 
 That's it. It watches Apple Music until you press **Stop Watching** or close the window.
 
-The app isn't signed, so Windows may say it "protected your PC" the first time. Choose **More info**, then **Run anyway**.
+The app isn't signed, so Windows may say it "protected your PC" when you run the installer. Choose **More info**, then **Run anyway**.
 
-The first time the window opens, it adds an **Apple Music Watchdog** shortcut to your Start menu. If you move the folder, open the app once from its new place, so the shortcut and starting at sign-in follow it.
+To update, run the newer installer. It stops the watchdog first, and your settings and fix history are kept.
 
-If you'd rather not have a window, run `watchdog start` instead and it runs in the background until you stop it or restart your PC. To have it start in the background every time you sign in to Windows, turn on **Start when I sign in** in the window's Settings, or open a terminal in the folder and run:
+If you'd rather not install it, [download the ZIP](https://github.com/obfdanso/apple-music-watchdog/releases/latest/download/apple-music-watchdog.zip), extract it to a folder where it can stay, and open `AppleMusicWatchdog.exe`. That adds the Start menu shortcut too. If you move the folder, open the app once from its new place, so the shortcut and starting at sign-in follow it.
+
+If you'd rather not have a window, run `watchdog start` instead and it runs in the background until you stop it or restart your PC. To have it start in the background every time you sign in to Windows, turn on **Start when I sign in** in the window's Settings, or open a terminal in the watchdog's folder (see [Commands](#commands)) and run:
 
 ```
 watchdog install
@@ -88,7 +90,7 @@ If the watchdog was already running in the background, opening the window takes 
 
 ## Commands
 
-Run these from a terminal (Command Prompt or PowerShell) in the folder you extracted. `watchdog` on its own is the same as `watchdog ui`.
+Run these from a terminal (Command Prompt or PowerShell) in the watchdog's folder: `%LOCALAPPDATA%\Programs\Apple Music Watchdog` if you used the installer, or the one you extracted. `watchdog` on its own is the same as `watchdog ui`.
 
 | Command              | What it does                                             |
 | -------------------- | -------------------------------------------------------- |
@@ -177,12 +179,14 @@ The code is C# and WPF, in [`src/AppleMusicWatchdog`](src/AppleMusicWatchdog):
 
 ## Uninstalling
 
+If you used the installer, uninstall **Apple Music Watchdog** in Windows Settings, under **Apps**. If you used the ZIP, run these and delete the folder:
+
 ```
 watchdog uninstall
 watchdog stop
 ```
 
-`watchdog uninstall` also removes the Start menu shortcut. Then delete the folder, and `%LOCALAPPDATA%\AppleMusicWatchdog` if you want the log, saved settings and icon gone too.
+Either way, delete `%LOCALAPPDATA%\AppleMusicWatchdog` too if you want the log, saved settings and icon gone.
 
 ## Contributing
 
@@ -194,6 +198,8 @@ To build it you need the [.NET SDK](https://dotnet.microsoft.com/download) (vers
 dotnet build src/AppleMusicWatchdog -c Release
 dotnet test tests/AppleMusicWatchdog.Tests
 ```
+
+The installer is [`installer/setup.iss`](installer/setup.iss). GitHub builds it, and the ZIP, for each version tag.
 
 The tests run the watchdog against a pretend Apple Music, so they don't touch your music.
 
