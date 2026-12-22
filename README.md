@@ -4,6 +4,10 @@
 
 Keeps Apple Music for Windows playing when it goes quiet on a shaky internet connection.
 
+![The watchdog's window: the waveform goes flat, the watchdog pauses and plays Apple Music, and the sound comes back](docs/fixing-the-sound.gif)
+
+*The silence here is simulated for the recording. The watchdog, and the pause and play, are real.*
+
 ## The problem
 
 When your connection drops for a moment, the Apple Music app on Windows can get stuck: the song still shows as playing and the progress bar may keep moving, but no sound comes out. Pausing and pressing play again brings the audio back. If you're asleep, at work, or across the room, nobody is there to press it, so the music just stops.
@@ -52,6 +56,8 @@ The window is styled after the Apple Music app. It's light or dark to match Wind
 - **Now Playing:** the song and artwork with a live waveform of the sound coming out of Apple Music. Below that, a bar shows what the watchdog is doing, such as "No sound for 2 sec. Pausing and playing at 4 sec." or "Waiting for the internet to come back". Then how many times it has fixed the music, how long it has been watching, the timer, the **Fix history** (each fix, newest first: what it did, during which song, when, and whether the sound came back), and which device the music is playing through (for example "oraimo Rover, Bluetooth headphones" or "This PC's speakers").
 - **Settings:** how long the music can be silent before it pauses and plays, how long to wait before trying again, whether to restart Apple Music as a last resort, **Stay paused when I pause** (see below), notifications, the timer, whether to keep the PC awake while music plays, the theme (System, Light or Dark), whether to start at sign-in, whether closing the window hides it in the tray, and a list of the keyboard shortcuts. Changes take effect straight away.
 
+![The Settings page](docs/settings.png)
+
 For the **timer**, turn on **Stop after a set time** in Settings and pick a duration, or tap one of the presets (15 minutes to 4 hours). The countdown starts when you press **Start Watching**, and shows in Settings with a **+15 min** button for more time. When the time is up it stops watching and, unless you turn that off, pauses Apple Music. With **Fade out first** on, it turns Apple Music down slowly over the last 30 seconds before pausing, then puts the volume back.
 
 The watchdog only fixes songs that Apple Music says are playing, so a song you pause is left alone. The one exception: if Apple Music stops while the internet is down, the watchdog presses play once the connection is back, because it can't tell whether you paused it or Apple Music gave up. Turn on **Stay paused when I pause** and it never presses play on paused music.
@@ -61,6 +67,8 @@ With **Notifications** on (the default), Windows shows a silent notification whe
 Every fix is also written to the log (see [The log](#the-log)). The **Fix history** on Now Playing keeps the last 50 fixes, also after the window is closed, and **Clear** empties it.
 
 The **mini player** (the button next to Start Watching, or press M) swaps the window for a small one that stays on top of other windows: the artwork, the song and how far into it you are, previous, play/pause and next, and whether the watchdog is watching (click that to start or stop). It's filled with the song's colours too. Drag it anywhere; it opens there next time. Double-click it, press Esc, or use the button in its corner to go back to the full window.
+
+![The mini player](docs/mini-player.png)
 
 **Keyboard shortcuts** work in both windows:
 
