@@ -10,9 +10,5 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Run Pester tests
-        shell: powershell
-        run: |
-          Install-Module Pester -RequiredVersion 5.7.1 -Force -SkipPublisherCheck -Scope CurrentUser
-          Import-Module Pester -RequiredVersion 5.7.1
-          Invoke-Pester tests -Output Detailed -CI
+      - name: Build and run the tests
+        run: dotnet test tests/AppleMusicWatchdog.Tests -c Release
