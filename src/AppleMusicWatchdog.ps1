@@ -614,8 +614,10 @@ function Invoke-WatchdogStep {
                 }
             }
             'Resumed' {
-                if ($now -ge $State.PhaseAt) {
-                    if ($playing) { Complete-Fix $now ($State.Level -ge $Threshold) }
+                # A song that's still loading gets up to 10 seconds more.
+                $loading = $State.Status -eq 'Changing'
+                if ($now -ge $State.PhaseAt.AddSeconds($(if ($loading) { 10 } else { 0 }))) {
+                    if ($playing -or $loading) { Complete-Fix $now ($playing -and $State.Level -ge $Threshold) }
                     else {
                         # Paused or stopped in the meantime (by you, say), so there's nothing to judge.
                         Add-LogLine 'Apple Music stopped playing during the fix'
