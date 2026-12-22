@@ -199,7 +199,8 @@ $asTaskMethod = [System.WindowsRuntimeSystemExtensions].GetMethods() | Where-Obj
 
 function Wait-AsyncOperation($Operation, [Type]$ResultType) {
     $task = $asTaskMethod.MakeGenericMethod($ResultType).Invoke($null, @($Operation))
-    $task.Wait(-1) | Out-Null
+    # Not forever: if Apple Music never answers, the watchdog would hang with it.
+    if (-not $task.Wait(5000)) { throw "Apple Music didn't respond" }
     $task.Result
 }
 
@@ -410,9 +411,10 @@ function Start-Fix($Session, [string]$Kind, [datetime]$Now, [string]$Reason) {
             $State.PhaseAt = $Now.AddSeconds(4)
         }
         'PausePlay' {
-            [void](Wait-AsyncOperation ($Session.TryPauseAsync()) ([bool]))
+            # Set first: if the pause goes through but Apple Music doesn't answer, play still gets pressed.
             $State.Phase = 'Paused'
             $State.PhaseAt = $Now.AddSeconds(1.5)
+            [void](Wait-AsyncOperation ($Session.TryPauseAsync()) ([bool]))
         }
         'RestartSong' {
             [void](Wait-AsyncOperation ($Session.TrySkipPreviousAsync()) ([bool]))
