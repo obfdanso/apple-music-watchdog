@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.1.0 - 2026-12-22
+
+- An installer. It needs no administrator rights, stops a running watchdog before updating it, and shows up under Apps in Windows Settings, where you can uninstall it.
+
 ## 2.0.0 - 2026-12-22
 
 - Rewritten in C#. The watchdog is now a normal Windows app, `AppleMusicWatchdog.exe`, instead of PowerShell scripts. It looks and works the same, and keeps your settings, fix history and log.
