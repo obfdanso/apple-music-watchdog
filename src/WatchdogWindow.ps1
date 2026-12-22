@@ -1198,18 +1198,21 @@ function Show-WatchdogWindow {
         }
     }
 
-    # Moves the song progress bar to a new position, gliding at a steady speed until
-    # the next update so it looks like continuous motion.
+    # Moves the song progress bar to a new position. It glides there for a new song or a
+    # seek. Otherwise it moves less than a pixel, so it's just set: animating that kept
+    # Windows redrawing the window the whole time, even while it was minimised.
     function Set-Meter($Bar, [double]$Level) {
         $key = 'meter{0}' -f $Bar.GetHashCode()
         if ($null -ne $ui.Opacities[$key] -and [Math]::Abs($ui.Opacities[$key] - $Level) -lt 0.001) { return }
         $jump = $null -eq $ui.Opacities[$key] -or [Math]::Abs($ui.Opacities[$key] - $Level) -gt 0.05   # new song or a seek
         $ui.Opacities[$key] = $Level
-        $animation = New-Object System.Windows.Media.Animation.DoubleAnimation
-        $animation.To = $Level
-        $animation.Duration = [TimeSpan]::FromMilliseconds($(if ($jump) { 300 } else { 520 }))
-        if ($jump) { $animation.EasingFunction = $ease }
-        $Bar.RenderTransform.BeginAnimation([System.Windows.Media.ScaleTransform]::ScaleXProperty, $animation)
+        $scale = $Bar.RenderTransform
+        $property = [System.Windows.Media.ScaleTransform]::ScaleXProperty
+        if ($jump) { Start-Animation $scale $property $Level 300 }
+        else {
+            $scale.BeginAnimation($property, $null)
+            $scale.ScaleX = $Level
+        }
     }
 
     function Format-Span([TimeSpan]$Span) {
