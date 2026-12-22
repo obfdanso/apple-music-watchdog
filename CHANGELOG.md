@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.0 - 2026-12-22
 
 - A window styled after the Apple Music app, in light or dark mode to match Windows. It shows the current song with its artwork, how far into it you are, a live waveform of the sound, and which device it's playing through, lets you change settings while the watchdog runs, and has a timer that can stop watching and pause Apple Music. It starts watching when you press Start Watching. Switches, buttons and page changes are animated. Double-clicking `watchdog.cmd` now opens it. Closing it stops the watchdog.
 - The window adds an Apple Music Watchdog shortcut to the Start menu and the project folder. It opens the window with no console window, and the taskbar shows the watchdog's own icon.
