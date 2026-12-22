@@ -266,12 +266,17 @@ $FixSteps = @('PausePlay', 'PausePlay', 'RestartSong', 'NextSong')
 
 function Add-LogLine([string]$Message) {
     $line = '{0}  {1}' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'), $Message
-    $dir = Split-Path $LogPath
-    if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
-    if ((Test-Path $LogPath) -and (Get-Item $LogPath).Length -gt $MaxLogBytes) {
-        Move-Item $LogPath "$LogPath.old" -Force
+    # Another program can have the log open for a moment (a backup, say). Losing a line
+    # is better than the watchdog stopping.
+    try {
+        $dir = Split-Path $LogPath
+        if (-not (Test-Path $dir)) { New-Item -ItemType Directory -Path $dir -Force | Out-Null }
+        if ((Test-Path $LogPath) -and (Get-Item $LogPath).Length -gt $MaxLogBytes) {
+            Move-Item $LogPath "$LogPath.old" -Force
+        }
+        Add-Content -Path $LogPath -Value $line
     }
-    Add-Content -Path $LogPath -Value $line
+    catch { Write-Verbose "Couldn't write to the log: $($_.Exception.Message)" }
     Write-Verbose $line
 }
 
