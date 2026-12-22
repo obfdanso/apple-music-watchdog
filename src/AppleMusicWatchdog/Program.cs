@@ -49,7 +49,7 @@ static class Program {
                     break;
                 case "uninstall": Uninstall(); break;
                 case "log":
-                    if (File.Exists(options.LogPath)) Process.Start(options.LogPath)?.Dispose();
+                    if (File.Exists(options.LogPath)) Process.Start("notepad.exe", $"\"{options.LogPath}\"")?.Dispose();
                     else Console.WriteLine("No log yet.");
                     break;
             }
