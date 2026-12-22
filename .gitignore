@@ -3,3 +3,5 @@
 *.pid
 Thumbs.db
 Apple Music Watchdog.lnk
+bin/
+obj/

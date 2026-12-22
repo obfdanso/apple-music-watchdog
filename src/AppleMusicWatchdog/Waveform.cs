@@ -1,12 +1,12 @@
 // The live waveform on the window's Now Playing page: a row of bars showing the
 // last few seconds of Apple Music's sound, newest on the right, scrolling left.
-// It samples and redraws many times a second, so it lives here in compiled code,
-// and draws all its bars itself in one pass (no layout work), to keep CPU use low.
-// Compiled at runtime by WatchdogWindow.ps1 via Add-Type, so it must stay within C# 5.
+// It draws all its bars itself in one pass (no layout work), to keep CPU use low.
 using System;
 using System.Windows;
 using System.Windows.Media;
 using System.Windows.Threading;
+
+namespace AppleMusicWatchdog;
 
 public class Waveform : FrameworkElement {
     const double BarWidth = 4;

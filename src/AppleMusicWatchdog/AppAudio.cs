@@ -1,13 +1,14 @@
 // Reads per-app audio levels and which output device an app is playing through,
 // and sets an app's volume, using the Windows Core Audio API. Also keeps the PC
-// awake while music is playing. Compiled at runtime by AppleMusicWatchdog.ps1
-// via Add-Type, so it must stay within C# 5 (what Windows PowerShell 5.1 ships).
+// awake while music is playing.
 using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.RegularExpressions;
+
+namespace AppleMusicWatchdog;
 
 public static class AppAudio {
     [ComImport, Guid("BCDE0395-E52F-467C-8E3D-C4579291692E")] class MMDeviceEnumeratorCo {}

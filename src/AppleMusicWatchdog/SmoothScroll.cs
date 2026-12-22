@@ -2,15 +2,15 @@
 // pixels per line in the Windows mouse setting (48 per notch with 3 lines, 32 with
 // 2) and jumps there with no motion in between, which feels slow and jerky. This
 // goes further per notch and glides there, and keeps gliding if the wheel keeps
-// turning. A list inside the page (the font list) still scrolls by
-// itself until it reaches its end; then the page carries on.
-// Compiled at runtime by WatchdogWindow.ps1 via Add-Type, so it must stay within C# 5.
+// turning.
 using System;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+
+namespace AppleMusicWatchdog;
 
 public static class SmoothScroll {
     class Glide {

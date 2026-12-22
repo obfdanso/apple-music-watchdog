@@ -1,11 +1,11 @@
 // Windows shell helpers for the watchdog window: an app identity so the taskbar
-// shows the watchdog's own icon (not PowerShell's), and shortcuts that start the
-// watchdog without any console window. Compiled at runtime by WatchdogWindow.ps1
-// via Add-Type, so it must stay within C# 5 (what Windows PowerShell 5.1 ships).
+// shows the watchdog's own icon, and the Start menu shortcut that carries it.
 using System;
 using System.Runtime.InteropServices;
 using System.Runtime.InteropServices.ComTypes;
 using System.Text;
+
+namespace AppleMusicWatchdog;
 
 public static class WindowsShell {
     [DllImport("shell32.dll", CharSet = CharSet.Unicode, PreserveSig = false)]
