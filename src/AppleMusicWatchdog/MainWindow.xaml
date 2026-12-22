@@ -1,7 +1,8 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<Window x:Class="AppleMusicWatchdog.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="Apple Music Watchdog" Width="960" Height="720" MinWidth="860" MinHeight="620"
-        WindowStartupLocation="CenterScreen" Background="{{Background}}" Foreground="{{Text}}"
+        WindowStartupLocation="CenterScreen" Background="{DynamicResource c_Background}" Foreground="{DynamicResource c_Text}"
         FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display">
   <Window.Resources>
@@ -9,38 +10,38 @@
     <FontFamily x:Key="Display">Segoe UI Variable Display, Segoe UI</FontFamily>
 
     <Style TargetType="TextBlock">
-      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Foreground" Value="{DynamicResource c_Text}"/>
     </Style>
 
     <Style x:Key="PageTitle" TargetType="TextBlock">
       <Setter Property="FontFamily" Value="{DynamicResource Display}"/>
       <Setter Property="FontSize" Value="34"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Foreground" Value="{DynamicResource c_Text}"/>
       <Setter Property="Margin" Value="0,0,0,20"/>
     </Style>
 
     <Style x:Key="SectionLabel" TargetType="TextBlock">
       <Setter Property="FontSize" Value="17"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Foreground" Value="{DynamicResource c_Text}"/>
       <Setter Property="Margin" Value="2,0,0,10"/>
     </Style>
 
     <Style x:Key="RowTitle" TargetType="TextBlock">
       <Setter Property="FontSize" Value="15"/>
-      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Foreground" Value="{DynamicResource c_Text}"/>
     </Style>
 
     <Style x:Key="RowHint" TargetType="TextBlock">
       <Setter Property="FontSize" Value="13"/>
-      <Setter Property="Foreground" Value="{{Secondary}}"/>
+      <Setter Property="Foreground" Value="{DynamicResource c_Secondary}"/>
       <Setter Property="TextWrapping" Value="Wrap"/>
       <Setter Property="Margin" Value="0,3,0,0"/>
     </Style>
 
     <Style x:Key="Card" TargetType="Border">
-      <Setter Property="Background" Value="{{Card}}"/>
+      <Setter Property="Background" Value="{DynamicResource c_Card}"/>
       <!-- Corners follow Apple's rules: capsules for buttons and fields, and nested
            shapes concentric with what they sit in. -->
       <Setter Property="CornerRadius" Value="20"/>
@@ -48,7 +49,7 @@
 
     <!-- See-through cards for Now Playing, so the song's colours show through. -->
     <Style x:Key="GlassCard" TargetType="Border" BasedOn="{StaticResource Card}">
-      <Setter Property="Background" Value="{{Glass}}"/>
+      <Setter Property="Background" Value="{DynamicResource c_Glass}"/>
     </Style>
 
     <Style x:Key="SettingCard" TargetType="Border" BasedOn="{StaticResource GlassCard}">
@@ -63,23 +64,23 @@
     <!-- Sidebar item: hover and selection fade in, and the blue marker grows into place. -->
     <Style x:Key="NavItem" TargetType="RadioButton">
       <Setter Property="GroupName" Value="Nav"/>
-      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Foreground" Value="{DynamicResource c_Text}"/>
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="Margin" Value="0,2"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="RadioButton">
             <Grid Background="Transparent">
-              <Border x:Name="Hover" CornerRadius="12" Background="{{HoverOverlay}}" Opacity="0"/>
-              <Border x:Name="Picked" CornerRadius="12" Background="{{NavPicked}}" Opacity="0"/>
+              <Border x:Name="Hover" CornerRadius="12" Background="{DynamicResource c_HoverOverlay}" Opacity="0"/>
+              <Border x:Name="Picked" CornerRadius="12" Background="{DynamicResource c_NavPicked}" Opacity="0"/>
               <Border Padding="14,10">
                 <StackPanel Orientation="Horizontal">
                   <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{StaticResource Icons}"
-                             FontSize="18" Foreground="{{Text}}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                             FontSize="18" Foreground="{DynamicResource c_Text}" VerticalAlignment="Center" Margin="0,0,16,0"/>
                   <ContentPresenter TextElement.FontSize="15" VerticalAlignment="Center"/>
                 </StackPanel>
               </Border>
-              <Border x:Name="Marker" Width="3" Height="18" CornerRadius="1.5" Background="{{Accent}}"
+              <Border x:Name="Marker" Width="3" Height="18" CornerRadius="1.5" Background="{DynamicResource c_Accent}"
                       HorizontalAlignment="Left" Opacity="0" RenderTransformOrigin="0.5,0.5">
                 <Border.RenderTransform><ScaleTransform ScaleY="0.2"/></Border.RenderTransform>
               </Border>
@@ -134,7 +135,7 @@
     <Style x:Key="Switch" TargetType="CheckBox">
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
-      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Foreground" Value="{DynamicResource c_Text}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="CheckBox">
@@ -142,8 +143,8 @@
               <TextBlock x:Name="Label" Text="Off" FontSize="15" VerticalAlignment="Center" Margin="0,0,14,0"
                          Foreground="{TemplateBinding Foreground}"/>
               <Grid Width="44" Height="22">
-                <Border CornerRadius="11" BorderThickness="1" BorderBrush="{{SwitchOff}}"/>
-                <Border x:Name="OnFill" CornerRadius="11" Background="{{Accent}}" Opacity="0"/>
+                <Border CornerRadius="11" BorderThickness="1" BorderBrush="{DynamicResource c_SwitchOff}"/>
+                <Border x:Name="OnFill" CornerRadius="11" Background="{DynamicResource c_Accent}" Opacity="0"/>
                 <Grid x:Name="Knob" Width="12" Height="12" Margin="5,0,0,0" HorizontalAlignment="Left" RenderTransformOrigin="0.5,0.5">
                   <Grid.RenderTransform>
                     <TransformGroup>
@@ -151,7 +152,7 @@
                       <TranslateTransform/>
                     </TransformGroup>
                   </Grid.RenderTransform>
-                  <Ellipse Fill="{{SwitchOff}}"/>
+                  <Ellipse Fill="{DynamicResource c_SwitchOff}"/>
                   <Ellipse x:Name="KnobOn" Fill="White" Opacity="0"/>
                 </Grid>
               </Grid>
@@ -216,13 +217,13 @@
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FontFamily" Value="{StaticResource Icons}"/>
       <Setter Property="FontSize" Value="13"/>
-      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Foreground" Value="{DynamicResource c_Text}"/>
       <Setter Property="Template">
         <Setter.Value>
           <ControlTemplate TargetType="Button">
             <Grid x:Name="Root" Width="40" Height="36" Background="Transparent" RenderTransformOrigin="0.5,0.5">
               <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
-              <Border x:Name="Hover" CornerRadius="18" Background="{{Selected}}" Opacity="0"/>
+              <Border x:Name="Hover" CornerRadius="18" Background="{DynamicResource c_Selected}" Opacity="0"/>
               <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Grid>
             <ControlTemplate.Triggers>
@@ -270,7 +271,7 @@
     </Style>
 
     <Style x:Key="Stepper" TargetType="Border">
-      <Setter Property="Background" Value="{{GlassRaised}}"/>
+      <Setter Property="Background" Value="{DynamicResource c_GlassRaised}"/>
       <Setter Property="CornerRadius" Value="20"/>
       <Setter Property="Padding" Value="2"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
@@ -282,7 +283,7 @@
       <Setter Property="VerticalAlignment" Value="Center"/>
       <Setter Property="FontSize" Value="15"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Foreground" Value="{DynamicResource c_Text}"/>
     </Style>
 
     <!-- Buttons: a soft highlight fades in under the mouse, and they dip slightly when pressed.
@@ -291,8 +292,8 @@
       <Setter Property="Cursor" Value="Hand"/>
       <Setter Property="FontSize" Value="14"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Background" Value="{{GlassRaised}}"/>
-      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Background" Value="{DynamicResource c_GlassRaised}"/>
+      <Setter Property="Foreground" Value="{DynamicResource c_Text}"/>
       <Setter Property="Padding" Value="18,9"/>
       <Setter Property="Template">
         <Setter.Value>
@@ -300,7 +301,7 @@
             <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
               <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
               <Border CornerRadius="19" Background="{TemplateBinding Background}"/>
-              <Border x:Name="Hover" CornerRadius="19" Background="{{HoverOverlay}}" Opacity="0"/>
+              <Border x:Name="Hover" CornerRadius="19" Background="{DynamicResource c_HoverOverlay}" Opacity="0"/>
               <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Grid>
             <ControlTemplate.Triggers>
@@ -349,7 +350,7 @@
 
     <!-- A key on the keyboard, for the shortcuts list. -->
     <Style x:Key="KeyCap" TargetType="Border">
-      <Setter Property="Background" Value="{{GlassRaised}}"/>
+      <Setter Property="Background" Value="{DynamicResource c_GlassRaised}"/>
       <Setter Property="CornerRadius" Value="7"/>
       <Setter Property="MinWidth" Value="30"/>
       <Setter Property="Height" Value="26"/>
@@ -359,20 +360,20 @@
     <Style x:Key="KeyText" TargetType="TextBlock">
       <Setter Property="FontSize" Value="12.5"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
-      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Foreground" Value="{DynamicResource c_Text}"/>
       <Setter Property="HorizontalAlignment" Value="Center"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
     </Style>
     <Style x:Key="KeyLabel" TargetType="TextBlock">
       <Setter Property="FontSize" Value="14"/>
-      <Setter Property="Foreground" Value="{{Secondary}}"/>
+      <Setter Property="Foreground" Value="{DynamicResource c_Secondary}"/>
       <Setter Property="VerticalAlignment" Value="Center"/>
       <Setter Property="Margin" Value="6,0,0,0"/>
     </Style>
 
     <Style x:Key="Chip" TargetType="Button" BasedOn="{StaticResource Pill}">
       <Setter Property="FontSize" Value="13.5"/>
-      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Foreground" Value="{DynamicResource c_Text}"/>
       <Setter Property="Padding" Value="16,8"/>
       <Setter Property="Margin" Value="0,0,8,0"/>
     </Style>
@@ -388,7 +389,7 @@
                 <Thumb>
                   <Thumb.Template>
                     <ControlTemplate TargetType="Thumb">
-                      <Border CornerRadius="4" Background="{{Scroll}}"/>
+                      <Border CornerRadius="4" Background="{DynamicResource c_Scroll}"/>
                     </ControlTemplate>
                   </Thumb.Template>
                 </Thumb>
@@ -411,17 +412,17 @@
     <Border Grid.Column="0">
       <DockPanel Margin="16,20,16,18">
         <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,26">
-          <Border Width="40" Height="40" CornerRadius="9" Background="{{Logo}}" BorderBrush="{{LogoEdge}}" BorderThickness="1">
-            <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="20" Foreground="{{LogoGlyph}}"
+          <Border Width="40" Height="40" CornerRadius="9" Background="{DynamicResource c_Logo}" BorderBrush="{DynamicResource c_LogoEdge}" BorderThickness="1">
+            <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="20" Foreground="{DynamicResource c_LogoGlyph}"
                        HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
           <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
             <TextBlock Text="Watchdog" FontFamily="{DynamicResource Display}" FontSize="19" FontWeight="Bold"/>
-            <TextBlock Text="for Apple Music" FontSize="12.5" Foreground="{{Secondary}}"/>
+            <TextBlock Text="for Apple Music" FontSize="12.5" Foreground="{DynamicResource c_Secondary}"/>
           </StackPanel>
         </StackPanel>
         <TextBlock x:Name="SidebarNote" DockPanel.Dock="Bottom" TextWrapping="Wrap"
-                   FontSize="12.5" Foreground="{{Secondary}}" Margin="6,0"/>
+                   FontSize="12.5" Foreground="{DynamicResource c_Secondary}" Margin="6,0"/>
         <StackPanel>
           <RadioButton x:Name="NavNow" Style="{StaticResource NavItem}" Tag="&#xE8D6;" Content="Now Playing" IsChecked="True"/>
           <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" Tag="&#xE713;" Content="Settings"/>
@@ -430,7 +431,7 @@
     </Border>
 
     <!-- The content area. -->
-    <Grid x:Name="Content" Grid.Column="1">
+    <Grid Grid.Column="1">
       <Grid.RowDefinitions>
         <RowDefinition Height="Auto"/>
         <RowDefinition Height="*"/>
@@ -448,34 +449,34 @@
           <Button x:Name="PlayButton" Style="{StaticResource StepButton}" FontSize="19" Content="&#xF5B0;" AutomationProperties.Name="Play"/>
           <Button x:Name="NextButton" Style="{StaticResource StepButton}" FontSize="15" Content="&#xF8AD;" AutomationProperties.Name="Next"/>
         </StackPanel>
-        <Border x:Name="Lcd" Grid.Column="1" MaxWidth="520" Height="56" CornerRadius="14" Background="{{Glass}}"
-                BorderBrush="{{Line}}" BorderThickness="1" Margin="24,0,24,0">
+        <Border x:Name="Lcd" Grid.Column="1" MaxWidth="520" Height="56" CornerRadius="14" Background="{DynamicResource c_Glass}"
+                BorderBrush="{DynamicResource c_Line}" BorderThickness="1" Margin="24,0,24,0">
           <Grid>
             <Grid.ColumnDefinitions>
               <ColumnDefinition Width="54"/>
               <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
-            <Border x:Name="ArtSmall" Grid.Column="0" CornerRadius="13,0,0,13" Background="{{ArtEmpty}}">
+            <Border x:Name="ArtSmall" Grid.Column="0" CornerRadius="13,0,0,13" Background="{DynamicResource c_ArtEmpty}">
               <TextBlock x:Name="ArtSmallEmpty" Text="&#xE8D6;" FontFamily="{StaticResource Icons}" FontSize="20"
-                         Foreground="{{Secondary}}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                         Foreground="{DynamicResource c_Secondary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0">
               <TextBlock x:Name="LcdTitle" FontSize="13.5" FontWeight="SemiBold" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
-              <TextBlock x:Name="LcdArtist" FontSize="12.5" Foreground="{{Secondary}}" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="LcdArtist" FontSize="12.5" Foreground="{DynamicResource c_Secondary}" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
               <Grid Margin="0,5,0,0">
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="34"/>
                   <ColumnDefinition Width="*"/>
                   <ColumnDefinition Width="34"/>
                 </Grid.ColumnDefinitions>
-                <TextBlock x:Name="LcdElapsed" FontSize="10.5" Foreground="{{Secondary}}" VerticalAlignment="Center" Opacity="0"/>
+                <TextBlock x:Name="LcdElapsed" FontSize="10.5" Foreground="{DynamicResource c_Secondary}" VerticalAlignment="Center" Opacity="0"/>
                 <Grid Grid.Column="1" VerticalAlignment="Center" Margin="4,0">
-                  <Border Height="3" CornerRadius="1.5" Background="{{Track}}"/>
-                  <Border x:Name="LcdProgress" Height="3" CornerRadius="1.5" Background="{{Meter}}" RenderTransformOrigin="0,0.5">
+                  <Border Height="3" CornerRadius="1.5" Background="{DynamicResource c_Track}"/>
+                  <Border x:Name="LcdProgress" Height="3" CornerRadius="1.5" Background="{DynamicResource c_Meter}" RenderTransformOrigin="0,0.5">
                     <Border.RenderTransform><ScaleTransform ScaleX="0"/></Border.RenderTransform>
                   </Border>
                 </Grid>
-                <TextBlock x:Name="LcdRemaining" Grid.Column="2" FontSize="10.5" Foreground="{{Secondary}}" TextAlignment="Right" VerticalAlignment="Center" Opacity="0"/>
+                <TextBlock x:Name="LcdRemaining" Grid.Column="2" FontSize="10.5" Foreground="{DynamicResource c_Secondary}" TextAlignment="Right" VerticalAlignment="Center" Opacity="0"/>
               </Grid>
             </StackPanel>
           </Grid>
@@ -492,62 +493,62 @@
         <ScrollViewer x:Name="PageNow" VerticalScrollBarVisibility="Auto" FocusVisualStyle="{x:Null}">
           <StackPanel Margin="32,16,32,28">
             <TextBlock Style="{StaticResource PageTitle}" Text="Now Playing"/>
-            <Border CornerRadius="24" MinHeight="262" Background="{{Glass}}">
+            <Border CornerRadius="24" MinHeight="262" Background="{DynamicResource c_Glass}">
               <Grid x:Name="Hero">
                 <!-- The artwork, blurred (see New-BlurredArtwork) -->
                 <Border x:Name="HeroBlur" Opacity="0.75"/>
-                <Border Background="{{HeroShade}}"/>
+                <Border Background="{DynamicResource c_HeroShade}"/>
                 <Grid Margin="30">
                   <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="202"/>
                     <ColumnDefinition Width="*"/>
                   </Grid.ColumnDefinitions>
-                  <Border x:Name="ArtBig" Width="202" Height="202" CornerRadius="10" Background="{{ArtEmpty}}" CacheMode="BitmapCache">
+                  <Border x:Name="ArtBig" Width="202" Height="202" CornerRadius="10" Background="{DynamicResource c_ArtEmpty}" CacheMode="BitmapCache">
                     <Border.Effect><DropShadowEffect BlurRadius="26" ShadowDepth="6" Opacity="0.45"/></Border.Effect>
                     <TextBlock x:Name="ArtBigEmpty" Text="&#xE8D6;" FontFamily="{StaticResource Icons}" FontSize="64"
-                               Foreground="{{Secondary}}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                               Foreground="{DynamicResource c_Secondary}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   </Border>
                   <StackPanel Grid.Column="1" Margin="30,0,0,0" VerticalAlignment="Center">
-                    <TextBlock x:Name="HeroState" FontSize="12.5" FontWeight="Bold" Foreground="{{Accent}}"/>
+                    <TextBlock x:Name="HeroState" FontSize="12.5" FontWeight="Bold" Foreground="{DynamicResource c_Accent}"/>
                     <TextBlock x:Name="HeroTitle" FontFamily="{DynamicResource Display}" FontSize="28" FontWeight="SemiBold"
                                TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
-                    <TextBlock x:Name="HeroArtist" FontSize="16" Foreground="{{Secondary}}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                    <TextBlock x:Name="HeroArtist" FontSize="16" Foreground="{DynamicResource c_Secondary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                     <Canvas x:Name="Wave" Margin="0,26,0,0" Width="340" Height="44" HorizontalAlignment="Left" ClipToBounds="True"/>
                   </StackPanel>
                 </Grid>
               </Grid>
             </Border>
             <!-- What the watchdog is doing, across the page. -->
-            <Border CornerRadius="26" MinHeight="52" Background="{{Glass}}" Padding="22,12" Margin="0,16,0,0">
+            <Border CornerRadius="26" MinHeight="52" Background="{DynamicResource c_Glass}" Padding="22,12" Margin="0,16,0,0">
               <Grid>
                 <Grid.ColumnDefinitions>
                   <ColumnDefinition Width="Auto"/>
                   <ColumnDefinition Width="Auto"/>
                   <ColumnDefinition Width="*"/>
                 </Grid.ColumnDefinitions>
-                <Ellipse x:Name="PillDot" Width="10" Height="10" Fill="{{Green}}" VerticalAlignment="Center"/>
+                <Ellipse x:Name="PillDot" Width="10" Height="10" Fill="{DynamicResource c_Green}" VerticalAlignment="Center"/>
                 <TextBlock x:Name="PillText" Grid.Column="1" FontSize="15" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center"/>
-                <TextBlock x:Name="HeroWatch" Grid.Column="2" FontSize="15" Foreground="{{Secondary}}" Margin="14,0,0,0"
+                <TextBlock x:Name="HeroWatch" Grid.Column="2" FontSize="15" Foreground="{DynamicResource c_Secondary}" Margin="14,0,0,0"
                            TextWrapping="Wrap" VerticalAlignment="Center"/>
               </Grid>
             </Border>
             <UniformGrid Columns="3" Margin="-6,10,-6,0">
               <Border Style="{StaticResource GlassCard}" Margin="6" Padding="20,16">
                 <StackPanel>
-                  <TextBlock Text="Fixes" FontSize="13" Foreground="{{Secondary}}"/>
+                  <TextBlock Text="Fixes" FontSize="13" Foreground="{DynamicResource c_Secondary}"/>
                   <TextBlock x:Name="StatFixes" FontFamily="{DynamicResource Display}" FontSize="28" FontWeight="SemiBold" Margin="0,4,0,0"/>
-                  <TextBlock x:Name="StatFixesNote" FontSize="12.5" Foreground="{{Secondary}}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                  <TextBlock x:Name="StatFixesNote" FontSize="12.5" Foreground="{DynamicResource c_Secondary}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                 </StackPanel>
               </Border>
               <Border Style="{StaticResource GlassCard}" Margin="6" Padding="20,16">
                 <StackPanel>
-                  <TextBlock Text="Watching for" FontSize="13" Foreground="{{Secondary}}"/>
+                  <TextBlock Text="Watching for" FontSize="13" Foreground="{DynamicResource c_Secondary}"/>
                   <TextBlock x:Name="StatUptime" FontFamily="{DynamicResource Display}" FontSize="28" FontWeight="SemiBold" Margin="0,4,0,0"/>
                 </StackPanel>
               </Border>
               <Border Style="{StaticResource GlassCard}" Margin="6" Padding="20,16">
                 <StackPanel>
-                  <TextBlock Text="Timer" FontSize="13" Foreground="{{Secondary}}"/>
+                  <TextBlock Text="Timer" FontSize="13" Foreground="{DynamicResource c_Secondary}"/>
                   <TextBlock x:Name="StatTimer" FontFamily="{DynamicResource Display}" FontSize="28" FontWeight="SemiBold" Margin="0,4,0,0"/>
                 </StackPanel>
               </Border>
@@ -561,13 +562,13 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                   </Grid.ColumnDefinitions>
-                  <Border Width="44" Height="44" CornerRadius="12" Background="{{GlassRaised}}">
+                  <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource c_GlassRaised}">
                     <TextBlock Text="&#xE90F;" FontFamily="{StaticResource Icons}" FontSize="20"
                                HorizontalAlignment="Center" VerticalAlignment="Center"/>
                   </Border>
                   <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
                     <TextBlock Text="Fix history" FontFamily="{DynamicResource Display}" FontSize="18" FontWeight="SemiBold"/>
-                    <TextBlock x:Name="HistorySummary" FontSize="13" Foreground="{{Secondary}}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                    <TextBlock x:Name="HistorySummary" FontSize="13" Foreground="{DynamicResource c_Secondary}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
                   </StackPanel>
                   <Button x:Name="HistoryClear" Grid.Column="2" Style="{StaticResource Chip}" Content="Clear" Margin="0" VerticalAlignment="Center"/>
                 </Grid>
@@ -582,15 +583,15 @@
                   <ColumnDefinition Width="*"/>
                   <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
-                <Border Width="44" Height="44" CornerRadius="12" Background="{{GlassRaised}}">
+                <Border Width="44" Height="44" CornerRadius="12" Background="{DynamicResource c_GlassRaised}">
                   <TextBlock x:Name="RouteIcon" Text="&#xE7F5;" FontFamily="{StaticResource Icons}" FontSize="20"
                              HorizontalAlignment="Center" VerticalAlignment="Center"/>
                 </Border>
                 <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
-                  <TextBlock x:Name="RouteLabel" Text="Playing through" FontSize="13" Foreground="{{Secondary}}"/>
+                  <TextBlock x:Name="RouteLabel" Text="Playing through" FontSize="13" Foreground="{DynamicResource c_Secondary}"/>
                   <TextBlock x:Name="RouteName" FontFamily="{DynamicResource Display}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
                 </StackPanel>
-                <Border Grid.Column="2" CornerRadius="14" Background="{{GlassRaised}}" Padding="12,5" VerticalAlignment="Center">
+                <Border Grid.Column="2" CornerRadius="14" Background="{DynamicResource c_GlassRaised}" Padding="12,5" VerticalAlignment="Center">
                   <TextBlock x:Name="RouteKind" FontSize="13"/>
                 </Border>
               </Grid>
