@@ -693,9 +693,9 @@ $WindowXaml = @'
                 </StackPanel>
                 <Border Grid.Column="1" Style="{StaticResource Stepper}">
                   <StackPanel Orientation="Horizontal">
-                    <Button x:Name="SilentDown" Style="{StaticResource StepButton}" Content="&#xE738;"/>
+                    <Button x:Name="SilentDown" AutomationProperties.Name="Pause and play sooner" Style="{StaticResource StepButton}" Content="&#xE738;"/>
                     <TextBlock x:Name="SilentValue" Style="{StaticResource StepValue}"/>
-                    <Button x:Name="SilentUp" Style="{StaticResource StepButton}" Content="&#xE710;"/>
+                    <Button x:Name="SilentUp" AutomationProperties.Name="Pause and play later" Style="{StaticResource StepButton}" Content="&#xE710;"/>
                   </StackPanel>
                 </Border>
               </Grid>
@@ -709,9 +709,9 @@ $WindowXaml = @'
                 </StackPanel>
                 <Border Grid.Column="1" Style="{StaticResource Stepper}">
                   <StackPanel Orientation="Horizontal">
-                    <Button x:Name="CooldownDown" Style="{StaticResource StepButton}" Content="&#xE738;"/>
+                    <Button x:Name="CooldownDown" AutomationProperties.Name="Shorter wait before trying again" Style="{StaticResource StepButton}" Content="&#xE738;"/>
                     <TextBlock x:Name="CooldownValue" Style="{StaticResource StepValue}"/>
-                    <Button x:Name="CooldownUp" Style="{StaticResource StepButton}" Content="&#xE710;"/>
+                    <Button x:Name="CooldownUp" AutomationProperties.Name="Longer wait before trying again" Style="{StaticResource StepButton}" Content="&#xE710;"/>
                   </StackPanel>
                 </Border>
               </Grid>
@@ -723,7 +723,7 @@ $WindowXaml = @'
                   <TextBlock Style="{StaticResource RowTitle}" Text="Restart Apple Music as a last resort"/>
                   <TextBlock Style="{StaticResource RowHint}" Text="If pausing and playing twice doesn't bring the sound back, the watchdog restarts the song, then skips to the next one. If that fails too, this closes Apple Music, opens it again and presses play, at most once every half hour."/>
                 </StackPanel>
-                <CheckBox x:Name="RestartAppleMusic" Grid.Column="1" Style="{StaticResource Switch}"/>
+                <CheckBox x:Name="RestartAppleMusic" AutomationProperties.Name="Restart Apple Music as a last resort" Grid.Column="1" Style="{StaticResource Switch}"/>
               </Grid>
             </Border>
             <Border Style="{StaticResource SettingCard}">
@@ -733,7 +733,7 @@ $WindowXaml = @'
                   <TextBlock Style="{StaticResource RowTitle}" Text="Stay paused when I pause"/>
                   <TextBlock Style="{StaticResource RowHint}" Text="The watchdog never presses play on music that's paused. When this is off, music that stopped while the internet was down starts again once it's back, even if you paused it yourself."/>
                 </StackPanel>
-                <CheckBox x:Name="RespectPause" Grid.Column="1" Style="{StaticResource Switch}"/>
+                <CheckBox x:Name="RespectPause" AutomationProperties.Name="Stay paused when I pause" Grid.Column="1" Style="{StaticResource Switch}"/>
               </Grid>
             </Border>
             <Border Style="{StaticResource SettingCard}">
@@ -743,7 +743,7 @@ $WindowXaml = @'
                   <TextBlock Style="{StaticResource RowTitle}" Text="Notifications"/>
                   <TextBlock Style="{StaticResource RowHint}" Text="A silent Windows notification when the internet drops out, when it took more than pausing and playing to get the sound back, or when nothing worked."/>
                 </StackPanel>
-                <CheckBox x:Name="Notify" Grid.Column="1" Style="{StaticResource Switch}"/>
+                <CheckBox x:Name="Notify" AutomationProperties.Name="Notifications" Grid.Column="1" Style="{StaticResource Switch}"/>
               </Grid>
             </Border>
             <TextBlock Style="{StaticResource SectionLabel}" Text="Timer" Margin="2,22,0,10"/>
@@ -754,7 +754,7 @@ $WindowXaml = @'
                   <TextBlock Style="{StaticResource RowTitle}" Text="Stop after a set time"/>
                   <TextBlock Style="{StaticResource RowHint}" Text="The watchdog stops watching when the time is up, so you can fall asleep to music."/>
                 </StackPanel>
-                <CheckBox x:Name="StopAfter" Grid.Column="1" Style="{StaticResource Switch}"/>
+                <CheckBox x:Name="StopAfter" AutomationProperties.Name="Stop after a set time" Grid.Column="1" Style="{StaticResource Switch}"/>
               </Grid>
             </Border>
             <Border x:Name="TimerOptions" Style="{StaticResource SettingCard}">
@@ -767,16 +767,16 @@ $WindowXaml = @'
                   </StackPanel>
                   <Border Grid.Column="1" Style="{StaticResource Stepper}" Margin="0,0,10,0">
                     <StackPanel Orientation="Horizontal">
-                      <Button x:Name="HoursDown" Style="{StaticResource StepButton}" Content="&#xE738;"/>
+                      <Button x:Name="HoursDown" AutomationProperties.Name="One hour less" Style="{StaticResource StepButton}" Content="&#xE738;"/>
                       <TextBlock x:Name="HoursValue" Style="{StaticResource StepValue}"/>
-                      <Button x:Name="HoursUp" Style="{StaticResource StepButton}" Content="&#xE710;"/>
+                      <Button x:Name="HoursUp" AutomationProperties.Name="One hour more" Style="{StaticResource StepButton}" Content="&#xE710;"/>
                     </StackPanel>
                   </Border>
                   <Border Grid.Column="2" Style="{StaticResource Stepper}">
                     <StackPanel Orientation="Horizontal">
-                      <Button x:Name="MinutesDown" Style="{StaticResource StepButton}" Content="&#xE738;"/>
+                      <Button x:Name="MinutesDown" AutomationProperties.Name="Five minutes less" Style="{StaticResource StepButton}" Content="&#xE738;"/>
                       <TextBlock x:Name="MinutesValue" Style="{StaticResource StepValue}"/>
-                      <Button x:Name="MinutesUp" Style="{StaticResource StepButton}" Content="&#xE710;"/>
+                      <Button x:Name="MinutesUp" AutomationProperties.Name="Five minutes more" Style="{StaticResource StepButton}" Content="&#xE710;"/>
                     </StackPanel>
                   </Border>
                 </Grid>
@@ -797,7 +797,7 @@ $WindowXaml = @'
                   <TextBlock Style="{StaticResource RowTitle}" Text="Pause Apple Music when the time is up"/>
                   <TextBlock Style="{StaticResource RowHint}" Text="Otherwise the music keeps playing, just without the watchdog."/>
                 </StackPanel>
-                <CheckBox x:Name="PauseWhenDone" Grid.Column="1" Style="{StaticResource Switch}"/>
+                <CheckBox x:Name="PauseWhenDone" AutomationProperties.Name="Pause Apple Music when the time is up" Grid.Column="1" Style="{StaticResource Switch}"/>
               </Grid>
             </Border>
             <Border x:Name="FadeRow" Style="{StaticResource SettingCard}">
@@ -807,7 +807,7 @@ $WindowXaml = @'
                   <TextBlock Style="{StaticResource RowTitle}" Text="Fade out first"/>
                   <TextBlock Style="{StaticResource RowHint}" Text="Turns Apple Music down slowly over the last 30 seconds before pausing it, then puts the volume back."/>
                 </StackPanel>
-                <CheckBox x:Name="FadeOut" Grid.Column="1" Style="{StaticResource Switch}"/>
+                <CheckBox x:Name="FadeOut" AutomationProperties.Name="Fade out first" Grid.Column="1" Style="{StaticResource Switch}"/>
               </Grid>
             </Border>
             <!-- The countdown, shown while the timer is on. -->
@@ -830,7 +830,7 @@ $WindowXaml = @'
                   <TextBlock Style="{StaticResource RowTitle}" Text="Keep the PC awake"/>
                   <TextBlock Style="{StaticResource RowHint}" Text="While music is playing. The screen can still turn off, and closing a laptop lid still puts it to sleep."/>
                 </StackPanel>
-                <CheckBox x:Name="KeepAwake" Grid.Column="1" Style="{StaticResource Switch}"/>
+                <CheckBox x:Name="KeepAwake" AutomationProperties.Name="Keep the PC awake" Grid.Column="1" Style="{StaticResource Switch}"/>
               </Grid>
             </Border>
             <TextBlock Style="{StaticResource SectionLabel}" Text="Appearance" Margin="2,22,0,10"/>
@@ -856,7 +856,7 @@ $WindowXaml = @'
                   <TextBlock Style="{StaticResource RowTitle}" Text="Start when I sign in"/>
                   <TextBlock Style="{StaticResource RowHint}" Text="The watchdog starts watching in the background when you sign in to Windows, without opening this window. Opening the window takes over from it."/>
                 </StackPanel>
-                <CheckBox x:Name="StartAtSignIn" Grid.Column="1" Style="{StaticResource Switch}"/>
+                <CheckBox x:Name="StartAtSignIn" AutomationProperties.Name="Start when I sign in" Grid.Column="1" Style="{StaticResource Switch}"/>
               </Grid>
             </Border>
             <Border Style="{StaticResource SettingCard}">
@@ -866,7 +866,7 @@ $WindowXaml = @'
                   <TextBlock Style="{StaticResource RowTitle}" Text="Keep running in the tray when closed"/>
                   <TextBlock Style="{StaticResource RowHint}" Text="Closing the window hides it in the system tray, off the taskbar, and the watchdog keeps working. Click the tray icon to open it again, or right-click it to quit."/>
                 </StackPanel>
-                <CheckBox x:Name="CloseToTray" Grid.Column="1" Style="{StaticResource Switch}"/>
+                <CheckBox x:Name="CloseToTray" AutomationProperties.Name="Keep running in the tray when closed" Grid.Column="1" Style="{StaticResource Switch}"/>
               </Grid>
             </Border>
             <TextBlock Style="{StaticResource SectionLabel}" Text="Keyboard shortcuts" Margin="2,22,0,10"/>
