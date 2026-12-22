@@ -1,0 +1,46 @@
+name: Release
+
+# Builds the ZIP and the installer. Pushing a tag such as v2.1.0 also drafts the release
+# with them attached; changing the installer only builds them.
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+    paths: ['installer/**', '.github/workflows/release.yml']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Build and run the tests
+        run: |
+          dotnet test tests/AppleMusicWatchdog.Tests -c Release
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $version = (dotnet msbuild src/AppleMusicWatchdog -getProperty:Version).Trim()
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw "The tag is $env:GITHUB_REF_NAME but the app's version is $version" }
+          "VERSION=$version" >> $env:GITHUB_ENV
+
+      - name: Make the ZIP and the installer
+        run: |
+          choco install innosetup --version 6.7.1 --allow-downgrade --yes --no-progress
+          New-Item -ItemType Directory artifacts | Out-Null
+          Compress-Archive src/AppleMusicWatchdog/bin/Release/net48/*, LICENSE artifacts/apple-music-watchdog.zip
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" /Q "/DVersion=$env:VERSION" installer/setup.iss
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Get-FileHash artifacts/* | Format-List
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: artifacts/
+
+      - name: Draft the release
+        if: github.ref_type == 'tag'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME artifacts/apple-music-watchdog.zip artifacts/AppleMusicWatchdogSetup.exe --draft --title $env:VERSION --notes "See CHANGELOG.md."
