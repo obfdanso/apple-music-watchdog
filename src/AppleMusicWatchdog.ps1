@@ -98,6 +98,8 @@ if ($PSVersionTable.PSEdition -ne 'Desktop') {
 # Apple Music renders its audio through AMPLibraryAgent.exe, not AppleMusic.exe.
 $AudioProcesses = [string[]]@('AMPLibraryAgent', 'AppleMusic')
 $MaxLogBytes = 1MB
+# In full, so a file name on its own works too.
+$LogPath = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($LogPath)
 $SettingsPath = Join-Path $env:LOCALAPPDATA 'AppleMusicWatchdog\settings.json'
 # The recent fixes, newest first, for the window's Fix history.
 $FixHistoryPath = Join-Path $env:LOCALAPPDATA 'AppleMusicWatchdog\fixes.json'
