@@ -10,7 +10,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ApplicationIcon>app.ico</ApplicationIcon>
     <DebugType>embedded</DebugType>
-    <Version>2.0.0</Version>
+    <Version>2.1.0</Version>
     <Product>Apple Music Watchdog</Product>
     <AssemblyTitle>Apple Music Watchdog</AssemblyTitle>
     <Description>Keeps Apple Music playing when it goes silent</Description>
