@@ -1,0 +1,830 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Apple Music Watchdog" Width="960" Height="720" MinWidth="860" MinHeight="620"
+        WindowStartupLocation="CenterScreen" Background="{{Background}}" Foreground="{{Text}}"
+        FontFamily="Segoe UI Variable Text, Segoe UI" FontSize="14" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Display">
+  <Window.Resources>
+    <FontFamily x:Key="Icons">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+    <FontFamily x:Key="Display">Segoe UI Variable Display, Segoe UI</FontFamily>
+
+    <Style TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{{Text}}"/>
+    </Style>
+
+    <Style x:Key="PageTitle" TargetType="TextBlock">
+      <Setter Property="FontFamily" Value="{DynamicResource Display}"/>
+      <Setter Property="FontSize" Value="34"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Margin" Value="0,0,0,20"/>
+    </Style>
+
+    <Style x:Key="SectionLabel" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="17"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Margin" Value="2,0,0,10"/>
+    </Style>
+
+    <Style x:Key="RowTitle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="Foreground" Value="{{Text}}"/>
+    </Style>
+
+    <Style x:Key="RowHint" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Foreground" Value="{{Secondary}}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+      <Setter Property="Margin" Value="0,3,0,0"/>
+    </Style>
+
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="{{Card}}"/>
+      <!-- Corners follow Apple's rules: capsules for buttons and fields, and nested
+           shapes concentric with what they sit in. -->
+      <Setter Property="CornerRadius" Value="20"/>
+    </Style>
+
+    <!-- See-through cards for Now Playing, so the song's colours show through. -->
+    <Style x:Key="GlassCard" TargetType="Border" BasedOn="{StaticResource Card}">
+      <Setter Property="Background" Value="{{Glass}}"/>
+    </Style>
+
+    <Style x:Key="SettingCard" TargetType="Border" BasedOn="{StaticResource GlassCard}">
+      <Setter Property="Padding" Value="20,14"/>
+      <Setter Property="Margin" Value="0,0,0,6"/>
+      <Setter Property="MinHeight" Value="72"/>
+    </Style>
+
+
+    <CubicEase x:Key="Ease" EasingMode="EaseOut"/>
+
+    <!-- Sidebar item: hover and selection fade in, and the blue marker grows into place. -->
+    <Style x:Key="NavItem" TargetType="RadioButton">
+      <Setter Property="GroupName" Value="Nav"/>
+      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Margin" Value="0,2"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Grid Background="Transparent">
+              <Border x:Name="Hover" CornerRadius="12" Background="{{HoverOverlay}}" Opacity="0"/>
+              <Border x:Name="Picked" CornerRadius="12" Background="{{NavPicked}}" Opacity="0"/>
+              <Border Padding="14,10">
+                <StackPanel Orientation="Horizontal">
+                  <TextBlock Text="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" FontFamily="{StaticResource Icons}"
+                             FontSize="18" Foreground="{{Text}}" VerticalAlignment="Center" Margin="0,0,16,0"/>
+                  <ContentPresenter TextElement.FontSize="15" VerticalAlignment="Center"/>
+                </StackPanel>
+              </Border>
+              <Border x:Name="Marker" Width="3" Height="18" CornerRadius="1.5" Background="{{Accent}}"
+                      HorizontalAlignment="Left" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform><ScaleTransform ScaleY="0.2"/></Border.RenderTransform>
+              </Border>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15" EasingFunction="{StaticResource Ease}"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25" EasingFunction="{StaticResource Ease}"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.ExitActions>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Trigger.EnterActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Picked" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource Ease}"/>
+                      <DoubleAnimation Storyboard.TargetName="Marker" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15"/>
+                      <DoubleAnimation Storyboard.TargetName="Marker" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                       To="1" Duration="0:0:0.3" EasingFunction="{StaticResource Ease}"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Picked" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2" EasingFunction="{StaticResource Ease}"/>
+                      <DoubleAnimation Storyboard.TargetName="Marker" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.15"/>
+                      <DoubleAnimation Storyboard.TargetName="Marker" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)"
+                                       To="0.2" Duration="0:0:0.2" EasingFunction="{StaticResource Ease}"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.ExitActions>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- Switch in Apple Music's style. The dot slides across while the blue fades in,
+         and the dot grows a little under the mouse. -->
+    <Style x:Key="Switch" TargetType="CheckBox">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <StackPanel Orientation="Horizontal" Background="Transparent">
+              <TextBlock x:Name="Label" Text="Off" FontSize="15" VerticalAlignment="Center" Margin="0,0,14,0"
+                         Foreground="{TemplateBinding Foreground}"/>
+              <Grid Width="44" Height="22">
+                <Border CornerRadius="11" BorderThickness="1" BorderBrush="{{SwitchOff}}"/>
+                <Border x:Name="OnFill" CornerRadius="11" Background="{{Accent}}" Opacity="0"/>
+                <Grid x:Name="Knob" Width="12" Height="12" Margin="5,0,0,0" HorizontalAlignment="Left" RenderTransformOrigin="0.5,0.5">
+                  <Grid.RenderTransform>
+                    <TransformGroup>
+                      <ScaleTransform/>
+                      <TranslateTransform/>
+                    </TransformGroup>
+                  </Grid.RenderTransform>
+                  <Ellipse Fill="{{SwitchOff}}"/>
+                  <Ellipse x:Name="KnobOn" Fill="White" Opacity="0"/>
+                </Grid>
+              </Grid>
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Label" Property="Text" Value="On"/>
+                <Trigger.EnterActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.X)"
+                                       To="22" Duration="0:0:0.22" EasingFunction="{StaticResource Ease}"/>
+                      <DoubleAnimation Storyboard.TargetName="OnFill" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/>
+                      <DoubleAnimation Storyboard.TargetName="KnobOn" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.18"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[1].(TranslateTransform.X)"
+                                       To="0" Duration="0:0:0.22" EasingFunction="{StaticResource Ease}"/>
+                      <DoubleAnimation Storyboard.TargetName="OnFill" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18"/>
+                      <DoubleAnimation Storyboard.TargetName="KnobOn" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.18"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.ExitActions>
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"
+                                       To="1.2" Duration="0:0:0.15" EasingFunction="{StaticResource Ease}"/>
+                      <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"
+                                       To="1.2" Duration="0:0:0.15" EasingFunction="{StaticResource Ease}"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleX)"
+                                       To="1" Duration="0:0:0.2" EasingFunction="{StaticResource Ease}"/>
+                      <DoubleAnimation Storyboard.TargetName="Knob" Storyboard.TargetProperty="(UIElement.RenderTransform).(TransformGroup.Children)[0].(ScaleTransform.ScaleY)"
+                                       To="1" Duration="0:0:0.2" EasingFunction="{StaticResource Ease}"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.ExitActions>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter Property="Opacity" Value="0.4"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- The - and + buttons on steppers: the hover highlight fades, and they dip slightly when pressed. -->
+    <Style x:Key="StepButton" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontFamily" Value="{StaticResource Icons}"/>
+      <Setter Property="FontSize" Value="13"/>
+      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid x:Name="Root" Width="40" Height="36" Background="Transparent" RenderTransformOrigin="0.5,0.5">
+              <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+              <Border x:Name="Hover" CornerRadius="18" Background="{{Selected}}" Opacity="0"/>
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.12"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.2"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.ExitActions>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Trigger.EnterActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.9" Duration="0:0:0.08"/>
+                      <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.9" Duration="0:0:0.08"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource Ease}"/>
+                      <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2" EasingFunction="{StaticResource Ease}"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.ExitActions>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Root" Property="Opacity" Value="0.35"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="Stepper" TargetType="Border">
+      <Setter Property="Background" Value="{{GlassRaised}}"/>
+      <Setter Property="CornerRadius" Value="20"/>
+      <Setter Property="Padding" Value="2"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+
+    <Style x:Key="StepValue" TargetType="TextBlock">
+      <Setter Property="MinWidth" Value="76"/>
+      <Setter Property="TextAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="FontSize" Value="15"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{{Text}}"/>
+    </Style>
+
+    <!-- Buttons: a soft highlight fades in under the mouse, and they dip slightly when pressed.
+         Their colours are animated from code when they change (see Set-AnimatedBrush). -->
+    <Style x:Key="Pill" TargetType="Button">
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Background" Value="{{GlassRaised}}"/>
+      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Padding" Value="18,9"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid x:Name="Root" RenderTransformOrigin="0.5,0.5">
+              <Grid.RenderTransform><ScaleTransform/></Grid.RenderTransform>
+              <Border CornerRadius="19" Background="{TemplateBinding Background}"/>
+              <Border x:Name="Hover" CornerRadius="19" Background="{{HoverOverlay}}" Opacity="0"/>
+              <ContentPresenter Margin="{TemplateBinding Padding}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Trigger.EnterActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="1" Duration="0:0:0.15"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Hover" Storyboard.TargetProperty="Opacity" To="0" Duration="0:0:0.25"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.ExitActions>
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Trigger.EnterActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="0.96" Duration="0:0:0.08"/>
+                      <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="0.96" Duration="0:0:0.08"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.EnterActions>
+                <Trigger.ExitActions>
+                  <BeginStoryboard>
+                    <Storyboard>
+                      <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.25" EasingFunction="{StaticResource Ease}"/>
+                      <DoubleAnimation Storyboard.TargetName="Root" Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.25" EasingFunction="{StaticResource Ease}"/>
+                    </Storyboard>
+                  </BeginStoryboard>
+                </Trigger.ExitActions>
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Root" Property="Opacity" Value="0.4"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <!-- A key on the keyboard, for the shortcuts list. -->
+    <Style x:Key="KeyCap" TargetType="Border">
+      <Setter Property="Background" Value="{{GlassRaised}}"/>
+      <Setter Property="CornerRadius" Value="7"/>
+      <Setter Property="MinWidth" Value="30"/>
+      <Setter Property="Height" Value="26"/>
+      <Setter Property="Padding" Value="8,0"/>
+      <Setter Property="Margin" Value="0,0,6,0"/>
+    </Style>
+    <Style x:Key="KeyText" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12.5"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="HorizontalAlignment" Value="Center"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="KeyLabel" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="Foreground" Value="{{Secondary}}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Setter Property="Margin" Value="6,0,0,0"/>
+    </Style>
+
+    <Style x:Key="Chip" TargetType="Button" BasedOn="{StaticResource Pill}">
+      <Setter Property="FontSize" Value="13.5"/>
+      <Setter Property="Foreground" Value="{{Text}}"/>
+      <Setter Property="Padding" Value="16,8"/>
+      <Setter Property="Margin" Value="0,0,8,0"/>
+    </Style>
+
+    <Style TargetType="ScrollBar">
+      <Setter Property="Width" Value="8"/>
+      <Setter Property="MinWidth" Value="8"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ScrollBar">
+            <Track x:Name="PART_Track" IsDirectionReversed="True">
+              <Track.Thumb>
+                <Thumb>
+                  <Thumb.Template>
+                    <ControlTemplate TargetType="Thumb">
+                      <Border CornerRadius="4" Background="{{Scroll}}"/>
+                    </ControlTemplate>
+                  </Thumb.Template>
+                </Thumb>
+              </Track.Thumb>
+            </Track>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+
+  <Grid x:Name="Shell" Opacity="0">
+    <Grid.ColumnDefinitions>
+      <ColumnDefinition Width="232"/>
+      <ColumnDefinition Width="*"/>
+    </Grid.ColumnDefinitions>
+
+    <!-- Sidebar -->
+    <!-- No background of its own: the song's colours run under it, with no line in between. -->
+    <Border Grid.Column="0">
+      <DockPanel Margin="16,20,16,18">
+        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="6,0,0,26">
+          <Border Width="40" Height="40" CornerRadius="9" Background="{{Logo}}" BorderBrush="{{LogoEdge}}" BorderThickness="1">
+            <TextBlock Text="&#xE9D9;" FontFamily="{StaticResource Icons}" FontSize="20" Foreground="{{LogoGlyph}}"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+          </Border>
+          <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+            <TextBlock Text="Watchdog" FontFamily="{DynamicResource Display}" FontSize="19" FontWeight="Bold"/>
+            <TextBlock Text="for Apple Music" FontSize="12.5" Foreground="{{Secondary}}"/>
+          </StackPanel>
+        </StackPanel>
+        <TextBlock x:Name="SidebarNote" DockPanel.Dock="Bottom" TextWrapping="Wrap"
+                   FontSize="12.5" Foreground="{{Secondary}}" Margin="6,0"/>
+        <StackPanel>
+          <RadioButton x:Name="NavNow" Style="{StaticResource NavItem}" Tag="&#xE8D6;" Content="Now Playing" IsChecked="True"/>
+          <RadioButton x:Name="NavSettings" Style="{StaticResource NavItem}" Tag="&#xE713;" Content="Settings"/>
+        </StackPanel>
+      </DockPanel>
+    </Border>
+
+    <!-- The content area. -->
+    <Grid x:Name="Content" Grid.Column="1">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+
+      <!-- Top bar: Apple Music's controls, the now-playing display, and the on/off button -->
+      <Grid Grid.Row="0" Margin="28,16,28,8">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button x:Name="PreviousButton" Style="{StaticResource StepButton}" FontSize="15" Content="&#xF8AC;" AutomationProperties.Name="Previous"/>
+          <Button x:Name="PlayButton" Style="{StaticResource StepButton}" FontSize="19" Content="&#xF5B0;" AutomationProperties.Name="Play"/>
+          <Button x:Name="NextButton" Style="{StaticResource StepButton}" FontSize="15" Content="&#xF8AD;" AutomationProperties.Name="Next"/>
+        </StackPanel>
+        <Border x:Name="Lcd" Grid.Column="1" MaxWidth="520" Height="56" CornerRadius="14" Background="{{Glass}}"
+                BorderBrush="{{Line}}" BorderThickness="1" Margin="24,0,24,0">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="54"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border x:Name="ArtSmall" Grid.Column="0" CornerRadius="13,0,0,13" Background="{{ArtEmpty}}">
+              <TextBlock x:Name="ArtSmallEmpty" Text="&#xE8D6;" FontFamily="{StaticResource Icons}" FontSize="20"
+                         Foreground="{{Secondary}}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="14,0">
+              <TextBlock x:Name="LcdTitle" FontSize="13.5" FontWeight="SemiBold" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              <TextBlock x:Name="LcdArtist" FontSize="12.5" Foreground="{{Secondary}}" TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+              <Grid Margin="0,5,0,0">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="34"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="34"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock x:Name="LcdElapsed" FontSize="10.5" Foreground="{{Secondary}}" VerticalAlignment="Center" Opacity="0"/>
+                <Grid Grid.Column="1" VerticalAlignment="Center" Margin="4,0">
+                  <Border Height="3" CornerRadius="1.5" Background="{{Track}}"/>
+                  <Border x:Name="LcdProgress" Height="3" CornerRadius="1.5" Background="{{Meter}}" RenderTransformOrigin="0,0.5">
+                    <Border.RenderTransform><ScaleTransform ScaleX="0"/></Border.RenderTransform>
+                  </Border>
+                </Grid>
+                <TextBlock x:Name="LcdRemaining" Grid.Column="2" FontSize="10.5" Foreground="{{Secondary}}" TextAlignment="Right" VerticalAlignment="Center" Opacity="0"/>
+              </Grid>
+            </StackPanel>
+          </Grid>
+        </Border>
+        <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+          <Button x:Name="MiniButton" Style="{StaticResource StepButton}" FontSize="17" Content="&#xEE49;"
+                  AutomationProperties.Name="Mini player" Margin="0,0,10,0"/>
+          <Button x:Name="ToggleWatch" VerticalAlignment="Center" Style="{StaticResource Pill}" Content="Stop Watching"/>
+        </StackPanel>
+      </Grid>
+
+      <Grid Grid.Row="1">
+        <!-- Now Playing -->
+        <ScrollViewer x:Name="PageNow" VerticalScrollBarVisibility="Auto" FocusVisualStyle="{x:Null}">
+          <StackPanel Margin="32,16,32,28">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Now Playing"/>
+            <Border CornerRadius="24" MinHeight="262" Background="{{Glass}}">
+              <Grid x:Name="Hero">
+                <!-- The artwork, blurred (see New-BlurredArtwork) -->
+                <Border x:Name="HeroBlur" Opacity="0.75"/>
+                <Border Background="{{HeroShade}}"/>
+                <Grid Margin="30">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="202"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <Border x:Name="ArtBig" Width="202" Height="202" CornerRadius="10" Background="{{ArtEmpty}}" CacheMode="BitmapCache">
+                    <Border.Effect><DropShadowEffect BlurRadius="26" ShadowDepth="6" Opacity="0.45"/></Border.Effect>
+                    <TextBlock x:Name="ArtBigEmpty" Text="&#xE8D6;" FontFamily="{StaticResource Icons}" FontSize="64"
+                               Foreground="{{Secondary}}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="30,0,0,0" VerticalAlignment="Center">
+                    <TextBlock x:Name="HeroState" FontSize="12.5" FontWeight="Bold" Foreground="{{Accent}}"/>
+                    <TextBlock x:Name="HeroTitle" FontFamily="{DynamicResource Display}" FontSize="28" FontWeight="SemiBold"
+                               TextTrimming="CharacterEllipsis" Margin="0,6,0,0"/>
+                    <TextBlock x:Name="HeroArtist" FontSize="16" Foreground="{{Secondary}}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                    <Canvas x:Name="Wave" Margin="0,26,0,0" Width="340" Height="44" HorizontalAlignment="Left" ClipToBounds="True"/>
+                  </StackPanel>
+                </Grid>
+              </Grid>
+            </Border>
+            <!-- What the watchdog is doing, across the page. -->
+            <Border CornerRadius="26" MinHeight="52" Background="{{Glass}}" Padding="22,12" Margin="0,16,0,0">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Ellipse x:Name="PillDot" Width="10" Height="10" Fill="{{Green}}" VerticalAlignment="Center"/>
+                <TextBlock x:Name="PillText" Grid.Column="1" FontSize="15" FontWeight="SemiBold" Margin="12,0,0,0" VerticalAlignment="Center"/>
+                <TextBlock x:Name="HeroWatch" Grid.Column="2" FontSize="15" Foreground="{{Secondary}}" Margin="14,0,0,0"
+                           TextWrapping="Wrap" VerticalAlignment="Center"/>
+              </Grid>
+            </Border>
+            <UniformGrid Columns="3" Margin="-6,10,-6,0">
+              <Border Style="{StaticResource GlassCard}" Margin="6" Padding="20,16">
+                <StackPanel>
+                  <TextBlock Text="Fixes" FontSize="13" Foreground="{{Secondary}}"/>
+                  <TextBlock x:Name="StatFixes" FontFamily="{DynamicResource Display}" FontSize="28" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                  <TextBlock x:Name="StatFixesNote" FontSize="12.5" Foreground="{{Secondary}}" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource GlassCard}" Margin="6" Padding="20,16">
+                <StackPanel>
+                  <TextBlock Text="Watching for" FontSize="13" Foreground="{{Secondary}}"/>
+                  <TextBlock x:Name="StatUptime" FontFamily="{DynamicResource Display}" FontSize="28" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                </StackPanel>
+              </Border>
+              <Border Style="{StaticResource GlassCard}" Margin="6" Padding="20,16">
+                <StackPanel>
+                  <TextBlock Text="Timer" FontSize="13" Foreground="{{Secondary}}"/>
+                  <TextBlock x:Name="StatTimer" FontFamily="{DynamicResource Display}" FontSize="28" FontWeight="SemiBold" Margin="0,4,0,0"/>
+                </StackPanel>
+              </Border>
+            </UniformGrid>
+            <!-- Fix history: what the watchdog did, newest first (rows from New-HistoryRow). -->
+            <Border Style="{StaticResource GlassCard}" Margin="0,10,0,0" Padding="20,14">
+              <StackPanel>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Border Width="44" Height="44" CornerRadius="12" Background="{{GlassRaised}}">
+                    <TextBlock Text="&#xE90F;" FontFamily="{StaticResource Icons}" FontSize="20"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                  </Border>
+                  <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
+                    <TextBlock Text="Fix history" FontFamily="{DynamicResource Display}" FontSize="18" FontWeight="SemiBold"/>
+                    <TextBlock x:Name="HistorySummary" FontSize="13" Foreground="{{Secondary}}" TextTrimming="CharacterEllipsis" Margin="0,1,0,0"/>
+                  </StackPanel>
+                  <Button x:Name="HistoryClear" Grid.Column="2" Style="{StaticResource Chip}" Content="Clear" Margin="0" VerticalAlignment="Center"/>
+                </Grid>
+                <StackPanel x:Name="HistoryList" Margin="0,8,0,0"/>
+                <Button x:Name="HistoryMore" Style="{StaticResource Chip}" HorizontalAlignment="Left" Margin="60,8,0,2"/>
+              </StackPanel>
+            </Border>
+            <Border Style="{StaticResource GlassCard}" Margin="0,10,0,0" Padding="20,14">
+              <Grid>
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="Auto"/>
+                  <ColumnDefinition Width="*"/>
+                  <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <Border Width="44" Height="44" CornerRadius="12" Background="{{GlassRaised}}">
+                  <TextBlock x:Name="RouteIcon" Text="&#xE7F5;" FontFamily="{StaticResource Icons}" FontSize="20"
+                             HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="16,0" VerticalAlignment="Center">
+                  <TextBlock x:Name="RouteLabel" Text="Playing through" FontSize="13" Foreground="{{Secondary}}"/>
+                  <TextBlock x:Name="RouteName" FontFamily="{DynamicResource Display}" FontSize="18" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" Margin="0,2,0,0"/>
+                </StackPanel>
+                <Border Grid.Column="2" CornerRadius="14" Background="{{GlassRaised}}" Padding="12,5" VerticalAlignment="Center">
+                  <TextBlock x:Name="RouteKind" FontSize="13"/>
+                </Border>
+              </Grid>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+        <!-- Settings: one card per setting, like Apple Music's settings -->
+        <ScrollViewer x:Name="PageSettings" VerticalScrollBarVisibility="Auto" Visibility="Collapsed" FocusVisualStyle="{x:Null}">
+          <StackPanel Margin="32,16,32,28">
+            <TextBlock Style="{StaticResource PageTitle}" Text="Settings"/>
+            <TextBlock Style="{StaticResource SectionLabel}" Text="Sound"/>
+            <Border Style="{StaticResource SettingCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                  <TextBlock Style="{StaticResource RowTitle}" Text="Pause and play after"/>
+                  <TextBlock Style="{StaticResource RowHint}" Text="How long Apple Music can say it's playing with no sound before the watchdog steps in. A few seconds is longer than the gap between songs."/>
+                </StackPanel>
+                <Border Grid.Column="1" Style="{StaticResource Stepper}">
+                  <StackPanel Orientation="Horizontal">
+                    <Button x:Name="SilentDown" AutomationProperties.Name="Pause and play sooner" Style="{StaticResource StepButton}" Content="&#xE738;"/>
+                    <TextBlock x:Name="SilentValue" Style="{StaticResource StepValue}"/>
+                    <Button x:Name="SilentUp" AutomationProperties.Name="Pause and play later" Style="{StaticResource StepButton}" Content="&#xE710;"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                  <TextBlock Style="{StaticResource RowTitle}" Text="Wait before trying again"/>
+                  <TextBlock Style="{StaticResource RowHint}" Text="How long to wait if the sound doesn't come back, so a long outage doesn't keep pausing your music."/>
+                </StackPanel>
+                <Border Grid.Column="1" Style="{StaticResource Stepper}">
+                  <StackPanel Orientation="Horizontal">
+                    <Button x:Name="CooldownDown" AutomationProperties.Name="Shorter wait before trying again" Style="{StaticResource StepButton}" Content="&#xE738;"/>
+                    <TextBlock x:Name="CooldownValue" Style="{StaticResource StepValue}"/>
+                    <Button x:Name="CooldownUp" AutomationProperties.Name="Longer wait before trying again" Style="{StaticResource StepButton}" Content="&#xE710;"/>
+                  </StackPanel>
+                </Border>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                  <TextBlock Style="{StaticResource RowTitle}" Text="Restart Apple Music as a last resort"/>
+                  <TextBlock Style="{StaticResource RowHint}" Text="If pausing and playing twice doesn't bring the sound back, the watchdog restarts the song, then skips to the next one. If that fails too, this closes Apple Music, opens it again and presses play, at most once every half hour."/>
+                </StackPanel>
+                <CheckBox x:Name="RestartAppleMusic" AutomationProperties.Name="Restart Apple Music as a last resort" Grid.Column="1" Style="{StaticResource Switch}"/>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                  <TextBlock Style="{StaticResource RowTitle}" Text="Stay paused when I pause"/>
+                  <TextBlock Style="{StaticResource RowHint}" Text="The watchdog never presses play on music that's paused. When this is off, music that stopped while the internet was down starts again once it's back, even if you paused it yourself."/>
+                </StackPanel>
+                <CheckBox x:Name="RespectPause" AutomationProperties.Name="Stay paused when I pause" Grid.Column="1" Style="{StaticResource Switch}"/>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                  <TextBlock Style="{StaticResource RowTitle}" Text="Notifications"/>
+                  <TextBlock Style="{StaticResource RowHint}" Text="A silent Windows notification when the internet drops out, when it took more than pausing and playing to get the sound back, or when nothing worked."/>
+                </StackPanel>
+                <CheckBox x:Name="Notify" AutomationProperties.Name="Notifications" Grid.Column="1" Style="{StaticResource Switch}"/>
+              </Grid>
+            </Border>
+            <TextBlock Style="{StaticResource SectionLabel}" Text="Timer" Margin="2,22,0,10"/>
+            <Border Style="{StaticResource SettingCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                  <TextBlock Style="{StaticResource RowTitle}" Text="Stop after a set time"/>
+                  <TextBlock Style="{StaticResource RowHint}" Text="The watchdog stops watching when the time is up, so you can fall asleep to music."/>
+                </StackPanel>
+                <CheckBox x:Name="StopAfter" AutomationProperties.Name="Stop after a set time" Grid.Column="1" Style="{StaticResource Switch}"/>
+              </Grid>
+            </Border>
+            <Border x:Name="TimerOptions" Style="{StaticResource SettingCard}">
+              <StackPanel>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                    <TextBlock Style="{StaticResource RowTitle}" Text="Duration"/>
+                    <TextBlock Style="{StaticResource RowHint}" Text="Pick a time, or tap one below."/>
+                  </StackPanel>
+                  <Border Grid.Column="1" Style="{StaticResource Stepper}" Margin="0,0,10,0">
+                    <StackPanel Orientation="Horizontal">
+                      <Button x:Name="HoursDown" AutomationProperties.Name="One hour less" Style="{StaticResource StepButton}" Content="&#xE738;"/>
+                      <TextBlock x:Name="HoursValue" Style="{StaticResource StepValue}"/>
+                      <Button x:Name="HoursUp" AutomationProperties.Name="One hour more" Style="{StaticResource StepButton}" Content="&#xE710;"/>
+                    </StackPanel>
+                  </Border>
+                  <Border Grid.Column="2" Style="{StaticResource Stepper}">
+                    <StackPanel Orientation="Horizontal">
+                      <Button x:Name="MinutesDown" AutomationProperties.Name="Five minutes less" Style="{StaticResource StepButton}" Content="&#xE738;"/>
+                      <TextBlock x:Name="MinutesValue" Style="{StaticResource StepValue}"/>
+                      <Button x:Name="MinutesUp" AutomationProperties.Name="Five minutes more" Style="{StaticResource StepButton}" Content="&#xE710;"/>
+                    </StackPanel>
+                  </Border>
+                </Grid>
+                <WrapPanel Margin="0,14,0,2">
+                  <Button x:Name="Preset15" Style="{StaticResource Chip}" Content="15 min"/>
+                  <Button x:Name="Preset30" Style="{StaticResource Chip}" Content="30 min"/>
+                  <Button x:Name="Preset45" Style="{StaticResource Chip}" Content="45 min"/>
+                  <Button x:Name="Preset60" Style="{StaticResource Chip}" Content="1 hr"/>
+                  <Button x:Name="Preset120" Style="{StaticResource Chip}" Content="2 hr"/>
+                  <Button x:Name="Preset240" Style="{StaticResource Chip}" Content="4 hr"/>
+                </WrapPanel>
+              </StackPanel>
+            </Border>
+            <Border x:Name="PauseRow" Style="{StaticResource SettingCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                  <TextBlock Style="{StaticResource RowTitle}" Text="Pause Apple Music when the time is up"/>
+                  <TextBlock Style="{StaticResource RowHint}" Text="Otherwise the music keeps playing, just without the watchdog."/>
+                </StackPanel>
+                <CheckBox x:Name="PauseWhenDone" AutomationProperties.Name="Pause Apple Music when the time is up" Grid.Column="1" Style="{StaticResource Switch}"/>
+              </Grid>
+            </Border>
+            <Border x:Name="FadeRow" Style="{StaticResource SettingCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                  <TextBlock Style="{StaticResource RowTitle}" Text="Fade out first"/>
+                  <TextBlock Style="{StaticResource RowHint}" Text="Turns Apple Music down slowly over the last 30 seconds before pausing it, then puts the volume back."/>
+                </StackPanel>
+                <CheckBox x:Name="FadeOut" AutomationProperties.Name="Fade out first" Grid.Column="1" Style="{StaticResource Switch}"/>
+              </Grid>
+            </Border>
+            <!-- The countdown, shown while the timer is on. -->
+            <Border x:Name="TimerCard" Style="{StaticResource SettingCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                  <TextBlock x:Name="TimerBig" FontFamily="{DynamicResource Display}" FontSize="26" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="TimerSmall" Style="{StaticResource RowHint}"/>
+                </StackPanel>
+                <Button x:Name="TimerExtend" Grid.Column="1" Style="{StaticResource Chip}" Content="+15 min" Margin="0"
+                        VerticalAlignment="Center" Visibility="Collapsed"/>
+              </Grid>
+            </Border>
+            <TextBlock Style="{StaticResource SectionLabel}" Text="Power" Margin="2,22,0,10"/>
+            <Border Style="{StaticResource SettingCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                  <TextBlock Style="{StaticResource RowTitle}" Text="Keep the PC awake"/>
+                  <TextBlock Style="{StaticResource RowHint}" Text="While music is playing. The screen can still turn off, and closing a laptop lid still puts it to sleep."/>
+                </StackPanel>
+                <CheckBox x:Name="KeepAwake" AutomationProperties.Name="Keep the PC awake" Grid.Column="1" Style="{StaticResource Switch}"/>
+              </Grid>
+            </Border>
+            <TextBlock Style="{StaticResource SectionLabel}" Text="Appearance" Margin="2,22,0,10"/>
+            <Border Style="{StaticResource SettingCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                  <TextBlock Style="{StaticResource RowTitle}" Text="Theme"/>
+                  <TextBlock Style="{StaticResource RowHint}" Text="Light or dark, or the same as Windows."/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                  <Button x:Name="ThemeSystem" Style="{StaticResource Chip}" Content="System"/>
+                  <Button x:Name="ThemeLight" Style="{StaticResource Chip}" Content="Light"/>
+                  <Button x:Name="ThemeDark" Style="{StaticResource Chip}" Content="Dark" Margin="0"/>
+                </StackPanel>
+              </Grid>
+            </Border>
+            <TextBlock Style="{StaticResource SectionLabel}" Text="Window" Margin="2,22,0,10"/>
+            <Border Style="{StaticResource SettingCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                  <TextBlock Style="{StaticResource RowTitle}" Text="Start when I sign in"/>
+                  <TextBlock Style="{StaticResource RowHint}" Text="The watchdog starts watching in the background when you sign in to Windows, without opening this window. Opening the window takes over from it."/>
+                </StackPanel>
+                <CheckBox x:Name="StartAtSignIn" AutomationProperties.Name="Start when I sign in" Grid.Column="1" Style="{StaticResource Switch}"/>
+              </Grid>
+            </Border>
+            <Border Style="{StaticResource SettingCard}">
+              <Grid>
+                <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center" Margin="0,0,24,0">
+                  <TextBlock Style="{StaticResource RowTitle}" Text="Keep running in the tray when closed"/>
+                  <TextBlock Style="{StaticResource RowHint}" Text="Closing the window hides it in the system tray, off the taskbar, and the watchdog keeps working. Click the tray icon to open it again, or right-click it to quit."/>
+                </StackPanel>
+                <CheckBox x:Name="CloseToTray" AutomationProperties.Name="Keep running in the tray when closed" Grid.Column="1" Style="{StaticResource Switch}"/>
+              </Grid>
+            </Border>
+            <TextBlock Style="{StaticResource SectionLabel}" Text="Keyboard shortcuts" Margin="2,22,0,10"/>
+            <Border Style="{StaticResource SettingCard}" Padding="22,16">
+              <UniformGrid x:Name="ShortcutList" Columns="2">
+                <StackPanel Orientation="Horizontal" Margin="0,6">
+                  <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="Space"/></Border>
+                  <TextBlock Style="{StaticResource KeyLabel}" Text="Play or pause"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6">
+                  <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="&#x2190;"/></Border>
+                  <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="&#x2192;"/></Border>
+                  <TextBlock Style="{StaticResource KeyLabel}" Text="Previous or next song"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6">
+                  <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="W"/></Border>
+                  <TextBlock Style="{StaticResource KeyLabel}" Text="Start or stop watching"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6">
+                  <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="Ctrl"/></Border>
+                  <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="1"/></Border>
+                  <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="2"/></Border>
+                  <TextBlock Style="{StaticResource KeyLabel}" Text="Now Playing or Settings"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6">
+                  <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="M"/></Border>
+                  <TextBlock Style="{StaticResource KeyLabel}" Text="Mini player"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,6">
+                  <Border Style="{StaticResource KeyCap}"><TextBlock Style="{StaticResource KeyText}" Text="Esc"/></Border>
+                  <TextBlock Style="{StaticResource KeyLabel}" Text="Back to the full window"/>
+                </StackPanel>
+              </UniformGrid>
+            </Border>
+          </StackPanel>
+        </ScrollViewer>
+
+
+      </Grid>
+    </Grid>
+  </Grid>
+</Window>
