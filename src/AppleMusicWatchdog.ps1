@@ -618,7 +618,7 @@ function Invoke-WatchdogStep {
             }
             default {
                 $audible = $playing -and $State.Level -ge $Threshold
-                if ($audible -and $State.LastFixAt -and -not $State.LastFixWorked -and ($now - $State.LastFixAt).TotalSeconds -lt 60) {
+                if ($audible -and $State.LastFixAt -and -not $State.LastFixWorked -and -not $State.LastFixCut -and ($now - $State.LastFixAt).TotalSeconds -lt 60) {
                     # The sound came back a little after the last fix was checked.
                     $State.LastFixWorked = $true
                     Add-LogLine ('Sound came back {0:N0}s after the fix' -f ($now - $State.LastFixAt).TotalSeconds)
