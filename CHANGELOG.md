@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- Rewritten in C#. The watchdog is now a normal Windows app, `AppleMusicWatchdog.exe`, instead of PowerShell scripts. It looks and works the same, and keeps your settings, fix history and log.
+- The open window uses about half the CPU it did.
+- If you move the folder, starting at sign-in follows it the next time you open the window.
+- The shortcut is only added to the Start menu now, not to the project folder too.
+
 ## 1.0.1 - 2026-12-22
 
 - The open window uses about half the CPU it did, and less when it's minimised.
