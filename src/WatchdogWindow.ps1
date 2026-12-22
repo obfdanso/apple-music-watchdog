@@ -1677,6 +1677,8 @@ function Show-WatchdogWindow {
         $minutes = Get-TimerLength
         Set-Text $ui.HoursValue ('{0} hr' -f $Settings.StopAfterHours)
         Set-Text $ui.MinutesValue ('{0} min' -f $Settings.StopAfterMinutes)
+        $ui.HoursDown.IsEnabled = $Settings.StopAfterHours -gt 0
+        $ui.HoursUp.IsEnabled = $Settings.StopAfterHours -lt 23
         $on = $Settings.StopAfterEnabled
         $ui.TimerOptions.IsEnabled = $on
         Set-AnimatedOpacity $ui.TimerOptions $(if ($on) { 1 } else { 0.5 })
