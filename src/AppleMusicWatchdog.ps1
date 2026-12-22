@@ -216,6 +216,11 @@ function Get-AppleMusicSession($Manager) {
     $Manager.GetSessions() | Where-Object { $_.SourceAppUserModelId -like '*AppleMusic*' } | Select-Object -First 1
 }
 
+# How loud Apple Music is right now (0 to 1), or -1 if it has no sound open.
+function Get-AppleMusicLevel {
+    [AppAudio]::GetPeak($AudioProcesses)
+}
+
 # What the watchdog currently sees and is doing. The window reads this to show it.
 $State = @{
     Manager       = $null
@@ -481,7 +486,7 @@ function Invoke-WatchdogStep {
         }
         if ($playing) { $State.PausedByYou = $false }
         $State.LastStatus = $State.Status
-        $State.Level = [AppAudio]::GetPeak($AudioProcesses)
+        $State.Level = Get-AppleMusicLevel
         if ($Settings.RestoreVolume -ge 0 -and $State.FadeFrom -lt 0 -and $State.Level -ge 0) {
             # A fade-out was cut short (the PC shut down, say), or Apple Music was closed
             # when it should have been put back: put the volume back now it's open.
@@ -681,6 +686,9 @@ function Invoke-WatchdogStep {
     }
 }
 
+# Dot-sourced by the tests, which only want the functions above.
+if ($MyInvocation.InvocationName -eq '.') { return }
+
 $State.Manager = Get-MediaManager
 Read-FixHistory
 
@@ -688,7 +696,7 @@ if ($Check) {
     foreach ($i in 1..5) {
         $session = Get-AppleMusicSession $State.Manager
         $status = if ($session) { $session.GetPlaybackInfo().PlaybackStatus } else { 'Apple Music not found' }
-        $peak = [AppAudio]::GetPeak($AudioProcesses)
+        $peak = Get-AppleMusicLevel
         $level = if ($peak -lt 0) { 'no audio stream' } else { '{0:N4}' -f $peak }
         Write-Output ('{0}  status={1}  level={2}' -f (Get-Date -Format 'HH:mm:ss'), $status, $level)
         Start-Sleep -Seconds 1
