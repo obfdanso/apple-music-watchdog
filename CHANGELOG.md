@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.1 - 2026-12-22
 
 - The open window uses about half the CPU it did, and less when it's minimised.
 
