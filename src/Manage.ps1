@@ -80,7 +80,7 @@ function Stop-Watchdog {
     $remaining = @(Get-WatchdogProcess)
     if ($remaining) {
         $remaining | ForEach-Object { Stop-Process -Id $_.ProcessId -Force }
-        Add-Content -Path $LogPath -Value ('{0}  Watchdog stopped (forced)' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss'))
+        Add-Content -Path $LogPath -Value ('{0}  Watchdog stopped (forced)' -f (Get-Date -Format 'yyyy-MM-dd HH:mm:ss')) -Encoding UTF8
     }
     Write-Output 'Watchdog stopped.'
 }
@@ -99,7 +99,7 @@ function Show-Status {
     if (Test-Path $LogPath) {
         Write-Output ''
         Write-Output 'Last log entries:'
-        Get-Content $LogPath -Tail 10 | ForEach-Object { Write-Output "  $_" }
+        Get-Content $LogPath -Tail 10 -Encoding UTF8 | ForEach-Object { Write-Output "  $_" }
     }
 }
 

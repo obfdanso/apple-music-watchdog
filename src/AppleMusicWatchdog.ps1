@@ -274,7 +274,7 @@ function Add-LogLine([string]$Message) {
         if ((Test-Path $LogPath) -and (Get-Item $LogPath).Length -gt $MaxLogBytes) {
             Move-Item $LogPath "$LogPath.old" -Force
         }
-        Add-Content -Path $LogPath -Value $line
+        Add-Content -Path $LogPath -Value $line -Encoding UTF8
     }
     catch { Write-Verbose "Couldn't write to the log: $($_.Exception.Message)" }
     Write-Verbose $line
