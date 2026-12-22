@@ -112,3 +112,26 @@ function Stop-Session {
         }
     }
 }
+
+# Called twice a second: starts the fade, ends the session, and puts the volume back,
+# each when it's time.
+function Update-Timer {
+    $now = Get-Date
+    if ($ui.Deadline -and $Settings.PauseWhenDone -and $Settings.FadeOut -and $State.FadeFrom -lt 0 -and
+        $State.Status -eq 'Playing' -and $now -ge $ui.Deadline.AddSeconds(-$FadeSeconds) -and $now -lt $ui.Deadline) {
+        Start-Fade
+    }
+    if ($ui.Deadline -and $now -ge $ui.Deadline) { Stop-Session }
+    if ($ui.RestoreAt -and $now -ge $ui.RestoreAt) {
+        if ($State.Status -eq 'Playing' -and -not $ui.PauseRetried) {
+            # Still playing after the fade: try pausing once more before turning
+            # the volume back up, rather than blasting the music at full volume.
+            $ui.PauseRetried = $true
+            $ui.RestoreAt = $now.AddSeconds(1.5)
+            $session = Get-AppleMusicSession $State.Manager
+            if ($session) { [void](Wait-AsyncOperation ($session.TryPauseAsync()) ([bool])) }
+            Add-LogLine 'Apple Music was still playing after the timer. Pausing it again.'
+        }
+        else { Stop-Fade }
+    }
+}

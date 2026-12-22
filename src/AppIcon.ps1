@@ -1,5 +1,8 @@
 # The app's icon, and the shortcuts that carry it. Dot-sourced by WatchdogWindow.ps1,
-# which provides $IconPath, $ShortcutName and $AppId.
+# with the taskbar identity ($AppId) from AppleMusicWatchdog.ps1.
+
+$IconPath = Join-Path $env:LOCALAPPDATA 'AppleMusicWatchdog\watchdog.ico'
+$ShortcutName = 'Apple Music Watchdog.lnk'
 
 # The app icon: a white rounded tile with the watchdog symbol in black, like the
 # Apple Music icon, or the other way round for a dark taskbar. Drawn at one size,

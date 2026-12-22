@@ -21,10 +21,6 @@ Add-Type -Path (Join-Path $PSScriptRoot 'Waveform.cs') -ReferencedAssemblies Pre
 Add-Type -Path (Join-Path $PSScriptRoot 'SmoothScroll.cs') -ReferencedAssemblies PresentationFramework, PresentationCore, WindowsBase, System.Xaml
 
 $WindowTitle = 'Apple Music Watchdog'
-# The window's identity on the taskbar ($AppId) comes from AppleMusicWatchdog.ps1 and
-# is shared with its shortcuts.
-$IconPath = Join-Path $env:LOCALAPPDATA 'AppleMusicWatchdog\watchdog.ico'
-$ShortcutName = 'Apple Music Watchdog.lnk'
 
 function Show-WatchdogError([string]$Message) {
     [void][System.Windows.MessageBox]::Show($Message, $WindowTitle, 'OK', 'Error')
@@ -803,24 +799,7 @@ function Show-WatchdogWindow {
                 }
                 if ($ui.ThemeCheck % 6 -eq 0 -and (Test-DarkTaskbar) -ne $ui.IconDark) { Update-AppIcon }
                 Invoke-WatchdogStep
-                $now = Get-Date
-                if ($ui.Deadline -and $Settings.PauseWhenDone -and $Settings.FadeOut -and $State.FadeFrom -lt 0 -and
-                    $State.Status -eq 'Playing' -and $now -ge $ui.Deadline.AddSeconds(-$FadeSeconds) -and $now -lt $ui.Deadline) {
-                    Start-Fade
-                }
-                if ($ui.Deadline -and $now -ge $ui.Deadline) { Stop-Session }
-                if ($ui.RestoreAt -and $now -ge $ui.RestoreAt) {
-                    if ($State.Status -eq 'Playing' -and -not $ui.PauseRetried) {
-                        # Still playing after the fade: try pausing once more before turning
-                        # the volume back up, rather than blasting the music at full volume.
-                        $ui.PauseRetried = $true
-                        $ui.RestoreAt = $now.AddSeconds(1.5)
-                        $session = Get-AppleMusicSession $State.Manager
-                        if ($session) { [void](Wait-AsyncOperation ($session.TryPauseAsync()) ([bool])) }
-                        Add-LogLine 'Apple Music was still playing after the timer. Pausing it again.'
-                    }
-                    else { Stop-Fade }
-                }
+                Update-Timer
                 # No need to redraw while the window is minimised or hidden in the tray.
                 if (($window.IsVisible -and $window.WindowState -ne 'Minimized') -or $mini.IsVisible) { Update-Display } else { Update-Tray }
             }
