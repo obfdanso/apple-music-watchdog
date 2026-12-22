@@ -1,6 +1,6 @@
 # Apple Music Watchdog
 
-[![Lint](https://github.com/obfdanso/apple-music-watchdog/actions/workflows/lint.yml/badge.svg)](https://github.com/obfdanso/apple-music-watchdog/actions/workflows/lint.yml)
+[![Lint](https://github.com/obfdanso/apple-music-watchdog/actions/workflows/lint.yml/badge.svg)](https://github.com/obfdanso/apple-music-watchdog/actions/workflows/lint.yml) [![Tests](https://github.com/obfdanso/apple-music-watchdog/actions/workflows/tests.yml/badge.svg)](https://github.com/obfdanso/apple-music-watchdog/actions/workflows/tests.yml)
 
 Keeps Apple Music for Windows playing when it goes quiet on a shaky internet connection.
 
@@ -29,7 +29,7 @@ It works with any speakers or headphones (Bluetooth, USB or built-in), because i
 
 ## Quick start
 
-1. Download this project: [download the ZIP](https://github.com/obfdanso/apple-music-watchdog/archive/refs/heads/main.zip) and extract it, or run
+1. Download this project: [download the latest version](https://github.com/obfdanso/apple-music-watchdog/releases/latest/download/apple-music-watchdog.zip) and extract it, or run
    `git clone https://github.com/obfdanso/apple-music-watchdog.git`
 2. Start playing something in Apple Music.
 3. Double-click **`watchdog.cmd`**. The watchdog window opens.
@@ -167,6 +167,8 @@ watchdog stop
 ## Contributing
 
 Bug reports and pull requests are welcome. If detection doesn't work for you, the output of `watchdog check` and your Windows and Apple Music versions help a lot.
+
+The tests in [`tests`](tests) run the watchdog against a pretend Apple Music, so they don't touch your music. They need [Pester 5](https://pester.dev). Run them in Windows PowerShell with `Invoke-Pester tests`.
 
 ## License
 
