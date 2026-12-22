@@ -1555,6 +1555,7 @@ function Show-WatchdogWindow {
         $title = if ($hasSong) { $State.Title } elseif ($State.Status -eq 'Not running') { 'Apple Music isn''t open' } else { 'Nothing playing' }
         Set-Text $ui.LcdTitle $title
         Set-Text $ui.LcdArtist $State.Artist
+        $ui.LcdArtist.Visibility = if ($State.Artist) { 'Visible' } else { 'Collapsed' }
         Set-Text $ui.HeroTitle $title
         Set-Text $ui.HeroArtist $(if ($hasSong) { $State.Artist } else { 'Play something in Apple Music' })
         Set-Text $ui.MiniTitle $title
