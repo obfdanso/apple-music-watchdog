@@ -46,6 +46,11 @@
 - The volume is put back even if Apple Music was closed when a fade ended, and isn't turned back up if Apple Music didn't pause.
 - An error in the tray menu is logged instead of showing an error box.
 - Settings given on the command line are no longer saved as your settings.
+- A fix you paused stays "Paused during the fix" in the fix history, instead of changing to "Sound came back" when you press play.
+- The timer's hour buttons no longer change the minutes when there's no hour to add or take away.
+- The output device no longer shows the number Windows puts in front of its name ("2- Realtek Audio").
+- The title in the top bar is centred when there's no artist to show.
+- Screen readers now say what each switch and button in Settings is for.
 
 ## 0.1.0 - 2026-11-04
 
